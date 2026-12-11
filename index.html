@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#10151b">
-<title>LEGACY: Rise of Legends — V6 Rebirth</title>
+<title>LEGACY: Rise of Legends — V7 Ascendant</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--gold:#e5b76d;--glass:#0b1119df;--line:#ffffff28}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151b;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;overscroll-behavior:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151b;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #game{position:fixed;inset:0;z-index:0}canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:calc(env(safe-area-inset-top) + 8px) 9px calc(env(safe-area-inset-bottom) + 8px)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}.brand{font-weight:1000;font-size:12px;letter-spacing:1px;text-shadow:0 2px 8px #000}.sub{font-size:8px;color:#c5d0d6;letter-spacing:1px;margin-top:2px}.quest{font-size:9px;color:#f1d39d;margin-top:5px;max-width:145px}
@@ -21,10 +22,14 @@
 .actions{display:grid;grid-template-columns:repeat(3,49px);grid-template-rows:repeat(2,49px);gap:5px;align-items:center;pointer-events:auto}
 .action{border:1px solid #ffffff55;color:white;background:linear-gradient(145deg,#344957ef,#17232def);border-radius:50%;width:49px;height:49px;font-weight:900;font-size:8px;box-shadow:0 5px 15px #0007;touch-action:none;user-select:none;padding:0}
 .action.primary{width:56px;height:56px;background:linear-gradient(145deg,#b77b35,#6f3c1b);border-color:#f6cb83;font-size:9px;grid-column:3;grid-row:1/3;align-self:center}.action.skill{background:linear-gradient(145deg,#6848a0,#34204f);border-color:#c8a4ff}.action:active{transform:scale(.94);filter:brightness(1.2)}
+#controls button,#topBtns button,.classpick,.btn{pointer-events:auto;cursor:pointer}
+@media(orientation:portrait) and (max-width:430px){.panel{width:132px;padding:6px 7px}.brand{font-size:11px}#controls{padding:0 9px}.actions{gap:4px}.action{font-size:7px}}
 #camHint{position:absolute;right:10px;bottom:145px;font-size:8px;color:#e8edf0a8;background:#0b111988;padding:5px 7px;border-radius:10px;pointer-events:none}
 .layer{position:fixed;inset:0;z-index:6;background:#05090ddf;display:none;align-items:center;justify-content:center;padding:13px;pointer-events:auto}.layer.show{display:flex}.dialog{width:min(390px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(160deg,#1d2b35,#101820);border:1px solid #c89b5b88;border-radius:16px;padding:16px;box-shadow:0 18px 60px #000a;text-align:center}.dialog h1,.dialog h2{margin:0 0 7px}.dialog h1{font-size:23px}.dialog h2{font-size:18px}.dialog p{font-size:11px;color:#c0cbd2;line-height:1.55}.gold{color:var(--gold)}.btn{border:0;border-radius:10px;padding:10px 12px;background:linear-gradient(90deg,#c58a43,#e5b76d);color:#17120c;font-weight:950;font-size:11px;margin:3px;min-height:39px;touch-action:manipulation}.btn.secondary{background:#344957;color:white;border:1px solid #ffffff33}.btn:disabled{opacity:.4}.classgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0}.classpick{background:#25343e;color:#fff;border:1px solid #ffffff35;border-radius:10px;padding:9px 5px;font-size:11px}.classpick.selected{border-color:#f0bd68;background:#604522}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:11px;text-align:right}.row input{width:125px;accent-color:#d6a45e}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.small{font-size:9px;color:#aab8c4}.hidden{display:none!important}
-#portraitNotice{display:none;position:fixed;inset:0;z-index:20;background:#10151b;align-items:center;justify-content:center;text-align:center;padding:25px;font-weight:800}
-@media(orientation:landscape) and (max-height:500px){#portraitNotice{display:flex}#hud{opacity:.15}}
+#portraitNotice{display:none}
+/* Portrait-first layout: the game remains playable even if Telegram cannot lock orientation. */
+@media(orientation:landscape){#controls{padding-left:14px;padding-right:14px}#hint{top:92px}}
+button{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none }
 @media(max-height:700px){#controls{height:116px}#stick{width:86px;height:86px}#nub{left:20px;top:20px}#hint{top:95px}.actions{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)}.action{width:44px;height:44px}.action.primary{width:51px;height:51px}}
 </style>
 </head>
@@ -32,7 +37,7 @@
 <div id="game"></div>
 <div id="hud">
  <div class="top">
-  <div><div class="brand">LEGACY <span class="gold">: RISE OF LEGENDS</span></div><div class="sub">V6 REBIRTH • MOBILE ACTION RPG</div><div class="quest" id="quest">مأموریت: ۳ دشمن را شکست بده</div></div>
+  <div><div class="brand">LEGACY <span class="gold">: RISE OF LEGENDS</span></div><div class="sub">V7 ASCENDANT • MOBILE ACTION RPG</div><div class="quest" id="quest">مأموریت: ۳ دشمن را شکست بده</div></div>
   <div class="panel">
    <div class="statlabel" id="levelLabel">قهرمان • سطح ۱</div><div class="bar"><div id="hp" class="fill"></div></div>
    <div class="statlabel" style="margin-top:5px">استقامت</div><div class="bar"><div id="stamina" class="fill blue"></div></div>
@@ -53,16 +58,17 @@
  </div>
 </div>
 <div id="overlay" class="layer show"><div class="dialog">
- <h1>LEGACY</h1><div class="gold" style="font-weight:900;letter-spacing:3px">RISE OF LEGENDS • V6 REBIRTH</div>
+ <h1>LEGACY</h1><div class="gold" style="font-weight:900;letter-spacing:3px">RISE OF LEGENDS • V7 ASCENDANT</div>
  <p>کلاس قهرمانت را انتخاب کن. پیشرفت بازی روی همین دستگاه ذخیره می‌شود.</p>
  <div class="classgrid">
   <button class="classpick selected" data-class="warrior">⚔ جنگجو<br><span class="small">تعادل قدرت و دفاع</span></button>
   <button class="classpick" data-class="ranger">🏹 تیرانداز<br><span class="small">برد بیشتر و سرعت</span></button>
   <button class="classpick" data-class="assassin">🗡 آدمکش<br><span class="small">سرعت و ضربه بحرانی</span></button>
   <button class="classpick" data-class="mage">✦ جادوگر<br><span class="small">مهارت جادویی</span></button>
+  <button class="classpick" data-class="paladin">🛡 پالادین<br><span class="small">دفاع و ضدحمله</span></button>
  </div>
  <button class="btn" id="start">ورود به میدان</button><button class="btn secondary" id="menuShop">فروشگاه ارتقا</button>
- <div class="small">V6 • عمودی • ذخیره محلی</div>
+ <div class="small">V7 • عمودی • ذخیره محلی</div>
 </div></div>
 <div id="resultOverlay" class="layer"><div class="dialog"><h1 id="resultTitle">شکست خوردی</h1><p id="resultText"></p><button class="btn" id="nextRun">تلاش دوباره</button></div></div>
 <div id="settings" class="layer"><div class="dialog"><h2>تنظیمات دوربین</h2>
@@ -88,7 +94,8 @@ const classStats={
  warrior:{name:'جنگجو',speed:4.15,damage:1,defense:1.2,range:2.55,skill:'گردباد شمشیر',cd:8},
  ranger:{name:'تیرانداز',speed:4.7,damage:.9,defense:.85,range:5.2,skill:'رگبار تیر',cd:6},
  assassin:{name:'آدمکش',speed:5.35,damage:1.02,defense:.78,range:2.8,skill:'یورش سایه',cd:5},
- mage:{name:'جادوگر',speed:4.0,damage:1.18,defense:.9,range:4.6,skill:'انفجار آرکین',cd:7}
+ mage:{name:'جادوگر',speed:4.0,damage:1.18,defense:.9,range:4.6,skill:'انفجار آرکین',cd:7},
+ paladin:{name:'پالادین',speed:3.85,damage:1.04,defense:1.55,range:2.8,skill:'ضربه مقدس',cd:8}
 };
 let heroClass=saved.heroClass in classStats?saved.heroClass:'warrior';
 const state={hp:100,maxHp:100,ehp:100,maxEhp:100,stamina:100,xp:saved.xp||0,level:saved.level||1,wave:1,gold:saved.gold||0,kills:saved.kills||0,moveX:0,moveY:0,attack:0,heavy:0,dodge:0,invuln:0,enemyWait:1.1,dead:false,paused:false,guard:false,walkTime:0,skillCD:0,potion:2,combo:0,comboTime:0,questKills:0,enemySpeed:1.3,enemyDamage:10,enemyType:0,hitFlash:0};
@@ -132,7 +139,7 @@ function makeHumanoid(kind='hero'){
  else {mesh(weapon,new THREE.BoxGeometry(.085,.88,.04),mat(0xc8d4d8,.22,.8),0,.55,0);mesh(weapon,new THREE.BoxGeometry(.34,.07,.09),M.trim,0,.1,0);mesh(weapon,new THREE.CylinderGeometry(.04,.04,.27,8),M.leather,0,-.08,0)}
  weapon.position.set(.72,1.08,.14);weapon.rotation.z=-.42;g.add(weapon);g.userData.weapon=weapon;g.userData.limbs=limbs;g.userData.kind=kind;return g;
 }
-const player=makeHumanoid('hero');player.position.set(0,0,3);scene.add(player);
+const player=makeHumanoid('hero');player.position.set(0,0,3);scene.add(player);document.querySelectorAll('.classpick').forEach(b=>b.classList.toggle('selected',b.dataset.class===heroClass));
 const enemy=makeHumanoid('enemy');enemy.position.set(0,0,-4);scene.add(enemy);
 const shadowMat=new THREE.MeshBasicMaterial({color:0x101419,transparent:true,opacity:.22});
 for(const o of [player,enemy]){const sh=new THREE.Mesh(new THREE.CircleGeometry(.68,20),shadowMat);sh.rotation.x=-Math.PI/2;sh.position.y=.035;o.add(sh)}
@@ -165,4 +172,99 @@ function resetEnemy(){enemy.position.set((Math.random()-.5)*5,0,-4.5);enemyType(
 function finishWave(){
  state.wave++;state.kills++;state.questKills++;const reward=20+state.wave*5;state.gold+=reward;awardXP(30+state.wave*5);
  if(Math.random()<.42){state.gold+=12;pop('غنیمت کمیاب +۱۲ طلا')}
- if(state.questKills>=3){state.gold+=100;state.questKills=0;pop('مأمو
+ if(state.questKills>=3){state.gold+=100;state.questKills=0;pop('مأموریت کامل شد! +۱۰۰ طلا')}
+ resetEnemy();persist();updateBars();pop('موج '+fa(state.wave)+' • +'+fa(reward)+' طلا');
+}
+function damageEnemy(amount,knock,range=classStats[heroClass].range){
+ if(player.position.distanceTo(enemy.position)>range){pop('بیشتر نزدیک شو');return false}
+ const crit=Math.random()<(heroClass==='assassin'?.32:heroClass==='ranger'?.16:.10);if(crit)amount*=1.8;
+ state.ehp=Math.max(0,state.ehp-amount);const push=new THREE.Vector3().subVectors(enemy.position,player.position).setY(0).normalize();enemy.position.addScaledVector(push,knock);
+ state.combo=Math.min(12,state.combo+1);state.comboTime=2.5;pop(crit?'ضربه بحرانی!':'کمبو ×'+state.combo);updateBars();
+ if(state.ehp<=0)finishWave();return true;
+}
+function canAct(){return !state.dead&&!state.paused&&!$('#overlay').classList.contains('show')&&!$('#resultOverlay').classList.contains('show')&&!$('#shop').classList.contains('show')&&!$('#settings').classList.contains('show')&&!$('#pauseLayer').classList.contains('show')}
+function attack(){if(!canAct()||state.attack>0||state.heavy>0)return;state.attack=.38;face(player,enemy);player.userData.weapon.rotation.z=-1.05;const s=classStats[heroClass];damageEnemy((17+state.level*2+state.powerUp*5)*s.damage, .38)}
+function heavyAttack(){if(!canAct()||state.attack>0||state.heavy>0)return;if(state.stamina<32){pop('استقامت کافی نیست');return}state.stamina-=32;state.heavy=.62;face(player,enemy);player.userData.weapon.rotation.z=-1.35;damageEnemy((34+state.level*3+state.powerUp*7)*classStats[heroClass].damage, .78, classStats[heroClass].range+.3);updateBars()}
+function dodge(){if(!canAct()||state.dodge>0||state.stamina<22)return;state.stamina-=22;state.dodge=.3;state.invuln=.62;const v=moveVector();if(v.length()<.1)v.set(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));v.normalize();player.position.add(v.multiplyScalar(1.25));pop('جاخالی');updateBars()}
+function useSkill(){if(!canAct()||state.skillCD>0)return;const s=classStats[heroClass];state.skillCD=s.cd;face(player,enemy);
+ if(heroClass==='warrior'){const hit=damageEnemy((42+state.level*4)*1.1,1.05,3.8);if(hit)pop('گردباد شمشیر!')}
+ if(heroClass==='ranger'){damageEnemy(38+state.level*4,.45,6.2);pop('رگبار تیر!')}
+ if(heroClass==='assassin'){const dir=new THREE.Vector3().subVectors(enemy.position,player.position).setY(0).normalize();player.position.addScaledVector(dir,1.5);damageEnemy(48+state.level*5,.8,4);pop('یورش سایه!')}
+ if(heroClass==='mage'){damageEnemy(46+state.level*5,.9,5.5);pop('انفجار آرکین!')}
+ if(heroClass==='paladin'){const hit=damageEnemy(34+state.level*4,.55,3.8);state.hp=Math.min(state.maxHp,state.hp+12);pop(hit?'ضربه مقدس • +۱۲ سلامتی':'نیروی مقدس • +۱۲ سلامتی')}
+ updateBars();
+}
+function usePotion(){if(!canAct()||state.potion<=0||state.hp>=state.maxHp)return;if(state.hp<state.maxHp){state.potion--;state.hp=Math.min(state.maxHp,state.hp+42);pop('+۴۲ سلامتی');updateBars()}}
+function setGuard(v){if(!canAct())return;state.guard=v}
+function moveVector(){/* camera-relative controls: joystick up always moves toward the camera's view */const forward=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw)),right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));return right.multiplyScalar(state.moveX).add(forward.multiplyScalar(-state.moveY))}
+function endGame(){state.dead=true;state.paused=false;saved.bestWave=Math.max(saved.bestWave||1,state.wave);persist();$('#resultTitle').textContent='شکست خوردی';$('#resultText').textContent='تا موج '+fa(state.wave)+' پیش رفتی. سطح قهرمان: '+fa(state.level)+' • بهترین موج: '+fa(saved.bestWave);$('#resultOverlay').classList.add('show')}
+function bindPress(id,fn){const el=$(id);el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!el.disabled)fn()});}
+bindPress('#attack',attack);bindPress('#heavy',heavyAttack);bindPress('#dodge',dodge);bindPress('#skill',useSkill);bindPress('#potion',usePotion);
+const blockBtn=$('#block');
+blockBtn.addEventListener('pointerdown',e=>{e.preventDefault();if(!canAct())return;state.guard=true;blockBtn.style.filter='brightness(1.5)';try{blockBtn.setPointerCapture(e.pointerId)}catch(_){}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>blockBtn.addEventListener(ev,()=>{state.guard=false;blockBtn.style.filter=''}));
+blockBtn.addEventListener('contextmenu',e=>e.preventDefault());
+const stick=$('#stick'),nub=$('#nub');let stickPointer=null;
+function setStick(e){const r=stick.getBoundingClientRect(),dx0=e.clientX-r.left-r.width/2,dy0=e.clientY-r.top-r.height/2,max=37,len=Math.hypot(dx0,dy0),k=len>max?max/len:1,dx=dx0*k,dy=dy0*k;nub.style.transform=`translate(${dx}px,${dy}px)`;state.moveX=dx/max;state.moveY=dy/max}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});
+function releaseStick(e){if(e.pointerId===stickPointer){stickPointer=null;state.moveX=state.moveY=0;nub.style.transform='translate(0,0)'}}
+stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+let lookPointer=null,lastX=0,lastY=0,pinchStart=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.38||e.clientY>innerHeight-155)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;cameraYaw-=dx*.006*cameraSens;cameraPitch=clamp(cameraPitch+(invertY?1:-1)*dy*.003*cameraSens,-.12,.78)});
+function releaseLook(e){if(e.pointerId===lookPointer)lookPointer=null}
+renderer.domElement.addEventListener('pointerup',releaseLook);renderer.domElement.addEventListener('pointercancel',releaseLook);
+renderer.domElement.addEventListener('wheel',e=>{cameraDistance=clamp(cameraDistance+e.deltaY*.008,4.5,10);persist()},{passive:true});
+let touchDist=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)touchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(touchDist)cameraDistance=clamp(cameraDistance+(touchDist-d)*.018,4.5,10);touchDist=d}},{passive:true});
+function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}
+function refreshHeroWeapon(){const old=player.userData.weapon;if(old)player.remove(old);const w=new THREE.Group();if(heroClass==='mage'){mesh(w,new THREE.CylinderGeometry(.035,.045,.95,8),M.leather,0,.4,0);mesh(w,new THREE.SphereGeometry(.17,12,10),M.magic,0,.95,0)}else if(heroClass==='ranger'){mesh(w,new THREE.TorusGeometry(.32,.045,7,20,Math.PI*1.6),M.trim,0,.55,0,0,0,Math.PI/2);mesh(w,new THREE.BoxGeometry(.035,.8,.035),M.gold,0,.55,0)}else if(heroClass==='assassin'){mesh(w,new THREE.BoxGeometry(.055,.58,.035),mat(0xcbd4dc,.2,.85),-.13,.45,0,0,0,-.16);mesh(w,new THREE.BoxGeometry(.055,.58,.035),mat(0xcbd4dc,.2,.85),.13,.45,0,0,0,.16);mesh(w,new THREE.BoxGeometry(.2,.045,.07),M.trim,-.13,.12,0);mesh(w,new THREE.BoxGeometry(.2,.045,.07),M.trim,.13,.12,0)}else if(heroClass==='paladin'){mesh(w,new THREE.BoxGeometry(.13,.82,.12),M.gold,0,.48,0);mesh(w,new THREE.SphereGeometry(.16,10,8),M.trim,0,.95,0);mesh(w,new THREE.BoxGeometry(.32,.07,.12),M.gold,0,.1,0)}else{mesh(w,new THREE.BoxGeometry(.085,.88,.04),mat(0xc8d4d8,.22,.8),0,.55,0);mesh(w,new THREE.BoxGeometry(.34,.07,.09),M.trim,0,.1,0);mesh(w,new THREE.CylinderGeometry(.04,.04,.27,8),M.leather,0,-.08,0)}w.position.set(.72,1.08,.14);w.rotation.z=-.42;player.add(w);player.userData.weapon=w}
+document.querySelectorAll('.classpick').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.classpick').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');heroClass=b.dataset.class;refreshHeroWeapon();persist();updateBars()}));
+let started=false;
+function startGame(){if(started)return;started=true;state.paused=false;hide('#overlay');try{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.disableVerticalSwipes?.();tg.setHeaderColor?.('#10151b');tg.setBackgroundColor?.('#10151b');tg.lockOrientation?.()}}catch(e){}try{if(screen.orientation?.lock)screen.orientation.lock('portrait').catch(()=>{})}catch(e){}pop('به میدان خوش آمدی');}
+$('#start').addEventListener('click',startGame);
+$('#nextRun').addEventListener('click',()=>{started=true;state.hp=state.maxHp;state.ehp=state.maxEhp;state.stamina=100;state.wave=1;state.dead=false;state.paused=false;state.attack=state.heavy=state.dodge=state.invuln=0;state.combo=0;state.questKills=0;state.potion=Math.max(2,state.potion);player.position.set(0,0,3);enemy.position.set(0,0,-4);cameraYaw=0;enemyType();hide('#resultOverlay');updateBars()});
+$('#settingsBtn').onclick=()=>{if(started&&!state.dead)state.paused=true;show('#settings')};$('#closeSettings').onclick=()=>{hide('#settings');if(started&&!state.dead)state.paused=false;persist()};
+$('#shopBtn').onclick=()=>openShop();$('#menuShop').onclick=()=>openShop();$('#pauseShop').onclick=()=>{hide('#pauseLayer');openShop()};
+function openShop(){if(started&&!state.dead)state.paused=true;updateShop();show('#shop')}
+$('#closeShop').onclick=()=>{hide('#shop');if(started&&!state.dead)state.paused=false};
+$('#pauseBtn').onclick=()=>{if(!canAct())return;state.paused=true;show('#pauseLayer')};
+$('#resume').onclick=()=>{state.paused=false;hide('#pauseLayer')};
+function updateShop(){$('#shopGold').textContent='طلای شما: '+fa(state.gold);$('#buyPower').disabled=state.gold<40;$('#buyArmor').disabled=state.gold<40;$('#buyBoots').disabled=state.gold<40;$('#buyPotion').disabled=state.gold<25}
+function buy(cost,fn){if(state.gold<cost){pop('طلای کافی نداری');return}state.gold-=cost;fn();persist();updateShop();updateBars()}
+$('#buyPower').onclick=()=>buy(40,()=>{state.powerUp++;pop('قدرت حمله ارتقا یافت')});
+$('#buyArmor').onclick=()=>buy(40,()=>{state.armorUp++;state.maxHp+=5;state.hp+=5;pop('زره تقویت شد')});
+$('#buyBoots').onclick=()=>buy(40,()=>{state.bootsUp++;pop('سرعت افزایش یافت')});
+$('#buyPotion').onclick=()=>buy(25,()=>{state.potion++;pop('یک معجون خریدی')});
+$('#sens').value=cameraSens;$('#zoom').value=cameraDistance;$('#height').value=cameraHeight;$('#invert').checked=invertY;
+$('#sens').oninput=e=>{cameraSens=+e.target.value;persist()};$('#zoom').oninput=e=>{cameraDistance=+e.target.value;persist()};$('#height').oninput=e=>{cameraHeight=+e.target.value;persist()};$('#invert').onchange=e=>{invertY=e.target.checked;persist()};
+$('#resetCam').onclick=()=>{cameraYaw=0;cameraPitch=.28;cameraDistance=7.2;cameraHeight=3.6;cameraSens=1;invertY=false;$('#sens').value=1;$('#zoom').value=7.2;$('#height').value=3.6;$('#invert').checked=false;persist()};
+let last=performance.now(),frame=0;
+function loop(now){
+ requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(!state.dead&&!state.paused&&started){
+  const v=moveVector(),moving=v.length()>.08;
+  if(moving){v.normalize();const speed=(classStats[heroClass].speed+state.bootsUp*.3)*(state.dodge>0?1.5:1);player.position.addScaledVector(v,dt*speed);player.rotation.y=Math.atan2(v.x,v.z);state.walkTime+=dt*10}
+  player.position.x=clamp(player.position.x,-8,8);player.position.z=clamp(player.position.z,-8,8);
+  state.attack=Math.max(0,state.attack-dt);state.heavy=Math.max(0,state.heavy-dt);state.dodge=Math.max(0,state.dodge-dt);state.invuln=Math.max(0,state.invuln-dt);state.skillCD=Math.max(0,state.skillCD-dt);state.comboTime-=dt;if(state.comboTime<=0)state.combo=0;
+  state.stamina=Math.min(100,state.stamina+dt*(state.guard?5:15));
+  if(state.attack===0&&state.heavy===0){player.userData.weapon.rotation.x=0;player.userData.weapon.rotation.z=-.42}else player.userData.weapon.rotation.z+=(-.42-player.userData.weapon.rotation.z)*Math.min(1,dt*7);
+  player.userData.limbs.forEach(l=>{const swing=moving?Math.sin(state.walkTime)*(l.kind==='leg'?.48:.24):0;l.mesh.rotation.x+=(swing-l.mesh.rotation.x)*Math.min(1,dt*10)});
+  state.enemyWait-=dt;const dist=enemy.position.distanceTo(player.position);
+  if(dist>1.55){const dir=new THREE.Vector3().subVectors(player.position,enemy.position).setY(0).normalize();enemy.position.addScaledVector(dir,dt*state.enemySpeed);face(enemy,player)}
+  else if(state.enemyWait<=0){state.enemyWait=state.enemyType===2?.9:1.35;if(state.invuln<=0){let dmg=state.enemyDamage*(1-state.armorUp*.055)*classStats[heroClass].defense;if(state.guard){dmg*=.22;state.stamina=Math.max(0,state.stamina-9);if(state.stamina<=0)state.guard=false}else if(state.stamina<=0)dmg*=1.2;state.hp=Math.max(0,state.hp-dmg);pop(state.guard?'دفاع موفق':'−'+fa(dmg)+' سلامتی');if(state.hp<=0)endGame()}}
+  if(frame++%5===0)updateBars();
+ }
+ const target=new THREE.Vector3(player.position.x,1.25,player.position.z);
+ const offset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch),Math.sin(cameraPitch),Math.cos(cameraYaw)*Math.cos(cameraPitch)).multiplyScalar(cameraDistance);
+ const camPos=target.clone().add(offset);camPos.y+=cameraHeight*.45;camera.position.lerp(camPos,.13);camera.lookAt(target);
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));const portrait=innerHeight>=innerWidth;document.documentElement.style.setProperty('--is-portrait',portrait?'1':'0')}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,150));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!state.dead){state.paused=true;show('#pauseLayer')}});
+enemyType();updateBars();persist();
+</script>
+</body></html>
