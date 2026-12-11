@@ -114,6 +114,26 @@ for(let i=0;i<28;i++){
  const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,.35,.55),dark);
  b.position.set(Math.cos(a)*13,.15,Math.sin(a)*13);b.rotation.y=-a;scene.add(b);
 }
+
+// Fantasy fortress backdrop and warm arena braziers.
+const towerMat=mat(0x46545b),roofMat=mat(0x29343b),fireMat=new THREE.MeshBasicMaterial({color:0xff9a42});
+for(let i=0;i<8;i++){
+ const a=i/8*Math.PI*2,rad=18;
+ const x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const tower=new THREE.Mesh(new THREE.BoxGeometry(2.2,5.5,2.2),towerMat);
+ tower.position.set(x,2.75,z);tower.castShadow=true;scene.add(tower);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(1.8,2.2,4),roofMat);
+ roof.position.set(x,6.6,z);roof.rotation.y=Math.PI/4;scene.add(roof);
+}
+for(let i=0;i<6;i++){
+ const a=i/6*Math.PI*2,x=Math.cos(a)*11.5,z=Math.sin(a)*11.5;
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.35,8),dark);
+ post.position.set(x,.68,z);scene.add(post);
+ const flame=new THREE.Mesh(new THREE.SphereGeometry(.19,8,8),fireMat);
+ flame.position.set(x,1.45,z);scene.add(flame);
+ const light=new THREE.PointLight(0xff8a36,1.1,5);
+ light.position.set(x,1.7,z);scene.add(light);
+}
 function limb(parent,r,len,material,x,y,z){
  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,8),material);
  mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;
@@ -142,6 +162,24 @@ function makeWarrior(isEnemy=false){
  }
  const belt=new THREE.Mesh(new THREE.TorusGeometry(.34,.055,8,16),gold);
  belt.rotation.x=Math.PI/2;belt.position.y=1.1;g.add(belt);
+ // Layered breastplate, skirt panels, face details and a short cloth cape.
+ if(!isEnemy){
+  const plate=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),gold);
+  plate.scale.set(.72,.72,.24);plate.position.set(0,1.72,.34);g.add(plate);
+  const cape=new THREE.Mesh(new THREE.ConeGeometry(.48,.95,4,1,true),red);
+  cape.position.set(0,1.38,-.34);cape.rotation.x=Math.PI;cape.rotation.z=Math.PI;g.add(cape);
+  for(const s of [-1,1]){
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(.22,.55,.09),red);
+   panel.position.set(s*.23,.78,.08);panel.rotation.z=s*.12;g.add(panel);
+   const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,8,8),dark);
+   eye.position.set(s*.09,2.31,.235);g.add(eye);
+  }
+  const crest=new THREE.Mesh(new THREE.ConeGeometry(.11,.28,5),gold);
+  crest.position.set(0,2.72,0);g.add(crest);
+ }else{
+  const bossCrest=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,5),gold);
+  bossCrest.position.set(0,2.72,0);g.add(bossCrest);
+ }
  const sword=new THREE.Group();
  const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.92,.035),mat(0xbfcbd0,.22,.8));
  blade.position.y=.58;sword.add(blade);
@@ -207,13 +245,15 @@ function damageEnemy(amount,knock){
 }
 function attack(){
  if(state.dead||state.attack>0||state.heavy>0)return;
- state.attack=.38;player.userData.sword.rotation.x=-.9;face(player,enemy);
+ state.attack=.42;player.userData.sword.rotation.x=-1.25;face(player,enemy);
+ player.userData.sword.rotation.z=-.95;
  damageEnemy(18+state.level*2,.48);
 }
 function heavyAttack(){
  if(state.dead||state.attack>0||state.heavy>0)return;
  if(state.stamina<35){pop('LOW STAMINA');return;}
- state.stamina-=35;state.heavy=.72;player.userData.sword.rotation.x=-1.45;face(player,enemy);
+ state.stamina-=35;state.heavy=.72;player.userData.sword.rotation.x=-1.8;
+ player.userData.sword.rotation.z=-1.35;face(player,enemy);
  damageEnemy(38+state.level*3,.9);updateBars();
 }
 function dodge(){
@@ -294,7 +334,11 @@ function loop(now){
   state.dodge=Math.max(0,state.dodge-dt);
   state.invuln=Math.max(0,state.invuln-dt);
   state.stamina=Math.min(100,state.stamina+dt*17);
-  if(state.attack===0&&state.heavy===0)player.userData.sword.rotation.x=0;
+  if(state.attack===0&&state.heavy===0){
+   player.userData.sword.rotation.x=0;player.userData.sword.rotation.z=-.42;
+  }else{
+   player.userData.sword.rotation.z+=( -.42-player.userData.sword.rotation.z)*Math.min(1,dt*7);
+  }
   if(v.length()>.08){
    state.walkTime+=dt*10;
    player.userData.limbs.forEach(l=>{
@@ -324,6 +368,9 @@ function loop(now){
    }
   }
  }
+ const breathe=Math.sin(now*.002)*.018;
+ player.children[0].scale.y=1+breathe;
+ enemy.children[0].scale.y=1+Math.sin(now*.0018+1)*.025;
  const target=new THREE.Vector3(player.position.x,1.55,player.position.z+4.7);
  camera.position.lerp(new THREE.Vector3(player.position.x,4.2,player.position.z+7.5),.09);
  camera.lookAt(target);
