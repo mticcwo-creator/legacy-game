@@ -27,8 +27,10 @@
 #camHint{position:absolute;right:10px;bottom:145px;font-size:8px;color:#e8edf0a8;background:#0b111988;padding:5px 7px;border-radius:10px;pointer-events:none}
 .layer{position:fixed;inset:0;z-index:6;background:#05090ddf;display:none;align-items:center;justify-content:center;padding:13px;pointer-events:auto}.layer.show{display:flex}.dialog{width:min(390px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(160deg,#1d2b35,#101820);border:1px solid #c89b5b88;border-radius:16px;padding:16px;box-shadow:0 18px 60px #000a;text-align:center}.dialog h1,.dialog h2{margin:0 0 7px}.dialog h1{font-size:23px}.dialog h2{font-size:18px}.dialog p{font-size:11px;color:#c0cbd2;line-height:1.55}.gold{color:var(--gold)}.btn{border:0;border-radius:10px;padding:10px 12px;background:linear-gradient(90deg,#c58a43,#e5b76d);color:#17120c;font-weight:950;font-size:11px;margin:3px;min-height:39px;touch-action:manipulation}.btn.secondary{background:#344957;color:white;border:1px solid #ffffff33}.btn:disabled{opacity:.4}.classgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:10px 0}.classpick{background:#25343e;color:#fff;border:1px solid #ffffff35;border-radius:10px;padding:9px 5px;font-size:11px}.classpick.selected{border-color:#f0bd68;background:#604522}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:11px;text-align:right}.row input{width:125px;accent-color:#d6a45e}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.small{font-size:9px;color:#aab8c4}.hidden{display:none!important}
 #portraitNotice{display:none}
-/* A fixed 9:16 portrait game viewport, even when the phone itself is landscape. */
+/* Portrait-only game canvas: never ask the player to rotate the phone. */
 #hud,.layer{position:absolute}#hud{inset:0}.layer{inset:0}
+#portraitNotice,#rotateNotice,#orientationNotice,#landscapeNotice,.portrait-notice,.rotate-notice,.orientation-notice,.landscape-notice,.rotate-overlay,.orientation-overlay{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
 button{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none }
 @media(max-height:700px){#controls{height:116px}#stick{width:86px;height:86px}#nub{left:20px;top:20px}#hint{top:95px}.actions{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)}.action{width:44px;height:44px}.action.primary{width:51px;height:51px}}
 </style>
@@ -83,9 +85,20 @@ button{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-
  <p class="small">ارتقاها بین دورها حفظ می‌شوند.</p><button class="btn secondary" id="closeShop">بستن فروشگاه</button>
  </div></div>
 <div id="pauseLayer" class="layer"><div class="dialog"><h2>بازی متوقف شد</h2><p>برای ادامه آماده‌ای؟</p><button class="btn" id="resume">ادامه بازی</button><button class="btn secondary" id="pauseShop">فروشگاه</button></div></div>
-<div id="portraitNotice">برای تجربه بهتر، گوشی را عمودی نگه دار.</div>
+
 <script>
-(()=>{const stage=document.createElement("div");stage.id="stage";const nodes=[...document.body.children].filter(n=>n.tagName!=="SCRIPT");document.body.appendChild(stage);nodes.forEach(n=>stage.appendChild(n));})();
+(()=>{
+ const stage=document.createElement("div");stage.id="stage";
+ const nodes=[...document.body.children].filter(n=>n.tagName!=="SCRIPT");
+ document.body.appendChild(stage);nodes.forEach(n=>stage.appendChild(n));
+ // Remove legacy rotate-phone prompts if an older wrapper injects one.
+ const clean=()=>document.querySelectorAll('body *').forEach(el=>{
+   if(el===stage||el.closest('#stage')===null && el.tagName==='SCRIPT')return;
+   if(el.id==='portraitNotice'||el.id==='rotateNotice'||el.id==='orientationNotice'||el.id==='landscapeNotice')el.remove();
+   else if(el.children.length===0 && /برای اجرای درست.*(افقی|چرخان)|گوشی را افقی بچرخان|rotate your phone|turn your phone sideways/i.test(el.textContent||''))el.remove();
+ });
+ clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
