@@ -40,3 +40,4 @@ let last=performance.now();function loop(now){requestAnimationFrame(loop);const 
 const cp=cameraPosition();camera.position.lerp(cp.desired,.16);camera.lookAt(cp.target);renderer.render(scene,camera)}requestAnimationFrame(loop);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{last=performance.now()});updateBars();syncSettings();
 </script></body></html>
+
