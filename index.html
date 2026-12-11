@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#10151b">
-<title>LEGACY: Rise of Legends — V7 Ascendant</title>
+<title>LEGACY: Rise of Legends — V8 Combat Reforged</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--gold:#e5b76d;--glass:#0b1119df;--line:#ffffff28}
@@ -114,7 +114,7 @@ const classStats={
  paladin:{name:'پالادین',speed:3.85,damage:1.04,defense:1.55,range:2.8,skill:'ضربه مقدس',cd:8}
 };
 let heroClass=saved.heroClass in classStats?saved.heroClass:'warrior';
-const state={hp:100,maxHp:100,ehp:100,maxEhp:100,stamina:100,xp:saved.xp||0,level:saved.level||1,wave:1,gold:saved.gold||0,kills:saved.kills||0,moveX:0,moveY:0,attack:0,heavy:0,dodge:0,invuln:0,enemyWait:1.1,dead:false,paused:false,guard:false,walkTime:0,skillCD:0,potion:2,combo:0,comboTime:0,questKills:0,enemySpeed:1.3,enemyDamage:10,enemyType:0,hitFlash:0};
+const state={hp:100,maxHp:100,ehp:100,maxEhp:100,stamina:100,xp:saved.xp||0,level:saved.level||1,wave:1,gold:saved.gold||0,kills:saved.kills||0,moveX:0,moveY:0,attack:0,heavy:0,dodge:0,invuln:0,enemyWait:1.1,dead:false,paused:false,guard:false,walkTime:0,skillCD:0,potion:2,combo:0,comboTime:0,questKills:0,enemySpeed:1.3,enemyDamage:10,enemyType:0,hitFlash:0,enemyWindup:0,cameraShake:0};
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x53636b);scene.fog=new THREE.Fog(0x53636b,22,55);
 const viewport=document.querySelector("#stage");const viewW=()=>viewport.clientWidth,viewH=()=>viewport.clientHeight;
 const camera=new THREE.PerspectiveCamera(54,viewW()/viewH(),.1,120);
@@ -157,7 +157,25 @@ function makeHumanoid(kind='hero'){
  weapon.position.set(.72,1.08,.14);weapon.rotation.z=-.42;g.add(weapon);g.userData.weapon=weapon;g.userData.limbs=limbs;g.userData.kind=kind;return g;
 }
 const player=makeHumanoid('hero');player.position.set(0,0,3);scene.add(player);document.querySelectorAll('.classpick').forEach(b=>b.classList.toggle('selected',b.dataset.class===heroClass));
+
 const enemy=makeHumanoid('enemy');enemy.position.set(0,0,-4);scene.add(enemy);
+const combatFX=[];
+function addFX(obj,life,update){scene.add(obj);combatFX.push({obj,life,max:life,update})}
+function slashFX(owner,color=0xffd27a,size=1){
+ const m=new THREE.Mesh(new THREE.TorusGeometry(.78*size,.055*size,7,28,Math.PI*1.42),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}));
+ m.position.copy(owner.position);m.position.y+=1.35;m.rotation.set(.15,owner.rotation.y-.72,.25);
+ addFX(m,.28,(o,t)=>{o.scale.setScalar(1+t*.85);o.material.opacity=1-t});
+}
+function impactFX(pos,color=0xffb84a){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));
+ m.position.copy(pos);m.position.y+=1.15;addFX(m,.22,(o,t)=>{o.scale.setScalar(1+t*3.2);o.material.opacity=1-t});
+}
+function enemyWarning(){
+ const m=new THREE.Mesh(new THREE.RingGeometry(.72,1.05,32),new THREE.MeshBasicMaterial({color:0xff3028,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;m.position.set(enemy.position.x,.055,enemy.position.z);
+ addFX(m,.5,(o,t)=>{o.scale.setScalar(.85+t*.5);o.material.opacity=.8*(1-t)});
+}
+
 const shadowMat=new THREE.MeshBasicMaterial({color:0x101419,transparent:true,opacity:.22});
 for(const o of [player,enemy]){const sh=new THREE.Mesh(new THREE.CircleGeometry(.68,20),shadowMat);sh.rotation.x=-Math.PI/2;sh.position.y=.035;o.add(sh)}
 let cameraYaw=0,cameraPitch=.28,cameraDistance=saved.camera.zoom||7.2,cameraHeight=saved.camera.height||3.6,cameraSens=saved.camera.sens||1,invertY=!!saved.camera.invert;
@@ -172,7 +190,7 @@ function updateBars(){
  $('#levelLabel').textContent='قهرمان • سطح '+fa(state.level)+' • '+classStats[heroClass].name;
  $('#xpLabel').textContent='XP • '+fa(state.xp)+' / ۱۰۰';$('#goldLabel').textContent='طلا '+fa(state.gold);$('#killLabel').textContent='کشتار '+fa(state.kills);
  $('#enemyName').textContent=enemyNames[state.enemyType]||'نگهبان';$('#quest').textContent='مأموریت: '+fa(Math.min(state.questKills,3))+'/۳ دشمن';
- $('#hint').textContent='موج '+fa(state.wave)+' • '+(state.combo>1?'کمبو ×'+fa(state.combo):'برای حمله نزدیک دشمن شو');
+ $('#hint').textContent='موج '+fa(state.wave)+' • '+(state.combo>1?'کمبو ×'+fa(state.combo):'جوی‌استیک را تا انتها بکش: دویدن سریع');
  $('#skill').textContent=state.skillCD>0?fa(Math.ceil(state.skillCD))+'ث':'مهارت';$('#potion').textContent='معجون ×'+fa(state.potion);
 }
 const enemyNames=['نگهبان میدان','غول زره‌پوش','شکارچی سریع'];
@@ -194,15 +212,15 @@ function finishWave(){
 }
 function damageEnemy(amount,knock,range=classStats[heroClass].range){
  if(player.position.distanceTo(enemy.position)>range){pop('بیشتر نزدیک شو');return false}
- const crit=Math.random()<(heroClass==='assassin'?.32:heroClass==='ranger'?.16:.10);if(crit)amount*=1.8;
- state.ehp=Math.max(0,state.ehp-amount);const push=new THREE.Vector3().subVectors(enemy.position,player.position).setY(0).normalize();enemy.position.addScaledVector(push,knock);
+ const crit=Math.random()<(heroClass==='assassin'?.32:heroClass==='ranger'?.16:.10);if(crit)amount*=2.0;amount*=1+Math.min(state.combo,8)*.055;
+ state.ehp=Math.max(0,state.ehp-amount);state.cameraShake=Math.max(state.cameraShake||0,.16);slashFX(player,crit?0xffef9a:0x9fe8ff,crit?1.18:1);impactFX(enemy.position,crit?0xffe26b:0xff9a55);const push=new THREE.Vector3().subVectors(enemy.position,player.position).setY(0).normalize();enemy.position.addScaledVector(push,knock*1.45);
  state.combo=Math.min(12,state.combo+1);state.comboTime=2.5;pop(crit?'ضربه بحرانی!':'کمبو ×'+state.combo);updateBars();
  if(state.ehp<=0)finishWave();return true;
 }
 function canAct(){return !state.dead&&!state.paused&&!$('#overlay').classList.contains('show')&&!$('#resultOverlay').classList.contains('show')&&!$('#shop').classList.contains('show')&&!$('#settings').classList.contains('show')&&!$('#pauseLayer').classList.contains('show')}
-function attack(){if(!canAct()||state.attack>0||state.heavy>0)return;state.attack=.38;face(player,enemy);player.userData.weapon.rotation.z=-1.05;const s=classStats[heroClass];damageEnemy((17+state.level*2+state.powerUp*5)*s.damage, .38)}
-function heavyAttack(){if(!canAct()||state.attack>0||state.heavy>0)return;if(state.stamina<32){pop('استقامت کافی نیست');return}state.stamina-=32;state.heavy=.62;face(player,enemy);player.userData.weapon.rotation.z=-1.35;damageEnemy((34+state.level*3+state.powerUp*7)*classStats[heroClass].damage, .78, classStats[heroClass].range+.3);updateBars()}
-function dodge(){if(!canAct()||state.dodge>0||state.stamina<22)return;state.stamina-=22;state.dodge=.3;state.invuln=.62;const v=moveVector();if(v.length()<.1)v.set(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));v.normalize();player.position.add(v.multiplyScalar(1.25));pop('جاخالی');updateBars()}
+function attack(){if(!canAct()||state.attack>0||state.heavy>0)return;state.attack=.48;face(player,enemy);player.userData.weapon.rotation.z=-1.42;const s=classStats[heroClass];damageEnemy((27+state.level*3+state.powerUp*7)*s.damage, .62)}
+function heavyAttack(){if(!canAct()||state.attack>0||state.heavy>0)return;if(state.stamina<32){pop('استقامت کافی نیست');return}state.stamina-=32;state.heavy=.72;face(player,enemy);player.userData.weapon.rotation.z=-1.72;damageEnemy((52+state.level*5+state.powerUp*10)*classStats[heroClass].damage, 1.12, classStats[heroClass].range+.55);updateBars()}
+function dodge(){if(!canAct()||state.dodge>0||state.stamina<22)return;state.stamina-=22;state.dodge=.3;state.invuln=.62;const v=moveVector();if(v.length()<.1)v.set(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));v.normalize();player.position.add(v.multiplyScalar(1.8));slashFX(player,0x71d9ff,.78);state.cameraShake=Math.max(state.cameraShake||0,.08);pop('جاخالی سریع');updateBars()}
 function useSkill(){if(!canAct()||state.skillCD>0)return;const s=classStats[heroClass];state.skillCD=s.cd;face(player,enemy);
  if(heroClass==='warrior'){const hit=damageEnemy((42+state.level*4)*1.1,1.05,3.8);if(hit)pop('گردباد شمشیر!')}
  if(heroClass==='ranger'){damageEnemy(38+state.level*4,.45,6.2);pop('رگبار تیر!')}
@@ -213,7 +231,7 @@ function useSkill(){if(!canAct()||state.skillCD>0)return;const s=classStats[hero
 }
 function usePotion(){if(!canAct()||state.potion<=0||state.hp>=state.maxHp)return;if(state.hp<state.maxHp){state.potion--;state.hp=Math.min(state.maxHp,state.hp+42);pop('+۴۲ سلامتی');updateBars()}}
 function setGuard(v){if(!canAct())return;state.guard=v}
-function moveVector(){/* camera-relative controls: joystick up always moves toward the camera's view */const forward=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw)),right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));return right.multiplyScalar(state.moveX).add(forward.multiplyScalar(-state.moveY))}
+function moveVector(){/* camera-relative controls: joystick up always moves toward the camera's view */const forward=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw)),right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));return right.multiplyScalar(state.moveX).add(forward.multiplyScalar(state.moveY))}
 function endGame(){state.dead=true;state.paused=false;saved.bestWave=Math.max(saved.bestWave||1,state.wave);persist();$('#resultTitle').textContent='شکست خوردی';$('#resultText').textContent='تا موج '+fa(state.wave)+' پیش رفتی. سطح قهرمان: '+fa(state.level)+' • بهترین موج: '+fa(saved.bestWave);$('#resultOverlay').classList.add('show')}
 function bindPress(id,fn){const el=$(id);el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!el.disabled)fn()});}
 bindPress('#attack',attack);bindPress('#heavy',heavyAttack);bindPress('#dodge',dodge);bindPress('#skill',useSkill);bindPress('#potion',usePotion);
@@ -222,7 +240,7 @@ blockBtn.addEventListener('pointerdown',e=>{e.preventDefault();if(!canAct())retu
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>blockBtn.addEventListener(ev,()=>{state.guard=false;blockBtn.style.filter=''}));
 blockBtn.addEventListener('contextmenu',e=>e.preventDefault());
 const stick=$('#stick'),nub=$('#nub');let stickPointer=null;
-function setStick(e){const r=stick.getBoundingClientRect(),dx0=e.clientX-r.left-r.width/2,dy0=e.clientY-r.top-r.height/2,max=37,len=Math.hypot(dx0,dy0),k=len>max?max/len:1,dx=dx0*k,dy=dy0*k;nub.style.transform=`translate(${dx}px,${dy}px)`;state.moveX=dx/max;state.moveY=dy/max}
+function setStick(e){const r=stick.getBoundingClientRect(),dx0=e.clientX-r.left-r.width/2,dy0=e.clientY-r.top-r.height/2,max=37,len=Math.hypot(dx0,dy0),k=len>max?max/len:1,dx=dx0*k,dy=dy0*k;nub.style.transform=`translate(${dx}px,${dy}px)`;state.moveX=dx/max;state.moveY=-dy/max}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});
 function releaseStick(e){if(e.pointerId===stickPointer){stickPointer=null;state.moveX=state.moveY=0;nub.style.transform='translate(0,0)'}}
@@ -262,20 +280,41 @@ function loop(now){
  requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.04);last=now;
  if(!state.dead&&!state.paused&&started){
   const v=moveVector(),moving=v.length()>.08;
-  if(moving){v.normalize();const speed=(classStats[heroClass].speed+state.bootsUp*.3)*(state.dodge>0?1.5:1);player.position.addScaledVector(v,dt*speed);player.rotation.y=Math.atan2(v.x,v.z);state.walkTime+=dt*10}
+  const sprinting=moving&&Math.hypot(state.moveX,state.moveY)>.88&&state.stamina>8&&state.dodge<=0;
+  if(moving){v.normalize();const speed=(classStats[heroClass].speed+state.bootsUp*.3)*(state.dodge>0?1.65:sprinting?1.32:1);player.position.addScaledVector(v,dt*speed);player.rotation.y=Math.atan2(v.x,v.z);state.walkTime+=dt*(sprinting?15:10.5);if(sprinting)state.stamina=Math.max(0,state.stamina-dt*7)}
   player.position.x=clamp(player.position.x,-8,8);player.position.z=clamp(player.position.z,-8,8);
+  player.position.y=moving?Math.abs(Math.sin(state.walkTime*2))*.045:0;
   state.attack=Math.max(0,state.attack-dt);state.heavy=Math.max(0,state.heavy-dt);state.dodge=Math.max(0,state.dodge-dt);state.invuln=Math.max(0,state.invuln-dt);state.skillCD=Math.max(0,state.skillCD-dt);state.comboTime-=dt;if(state.comboTime<=0)state.combo=0;
-  state.stamina=Math.min(100,state.stamina+dt*(state.guard?5:15));
-  if(state.attack===0&&state.heavy===0){player.userData.weapon.rotation.x=0;player.userData.weapon.rotation.z=-.42}else player.userData.weapon.rotation.z+=(-.42-player.userData.weapon.rotation.z)*Math.min(1,dt*7);
-  player.userData.limbs.forEach(l=>{const swing=moving?Math.sin(state.walkTime)*(l.kind==='leg'?.48:.24):0;l.mesh.rotation.x+=(swing-l.mesh.rotation.x)*Math.min(1,dt*10)});
+  state.stamina=Math.min(100,state.stamina+dt*(state.guard?5:sprinting?2:17));
+  player.userData.weapon.rotation.x=0;
+  if(state.heavy>0){const t=1-state.heavy/.72;player.userData.weapon.rotation.z=-.42-Math.sin(t*Math.PI)*1.48}
+  else if(state.attack>0){const t=1-state.attack/.48;player.userData.weapon.rotation.z=-.42-Math.sin(t*Math.PI)*1.18}
+  else player.userData.weapon.rotation.z+=(-.42-player.userData.weapon.rotation.z)*Math.min(1,dt*10);
+  player.userData.limbs.forEach(l=>{
+   const phase=state.walkTime+(l.kind==='leg'?(l.side<0?Math.PI:0):(l.side>0?Math.PI:0));
+   const swing=moving?Math.sin(phase)*(l.kind==='leg'?(sprinting?.72:.58):(sprinting?.42:.32)):0;
+   l.mesh.rotation.x+=(swing-l.mesh.rotation.x)*Math.min(1,dt*14);
+   if(l.kind==='arm'){const targetZ=moving?l.side*.06:0;l.mesh.rotation.z+=(targetZ-l.mesh.rotation.z)*Math.min(1,dt*10)}
+  });
+  // Telegraph enemy attacks with a red warning ring and a visible weapon wind-up.
   state.enemyWait-=dt;const dist=enemy.position.distanceTo(player.position);
-  if(dist>1.55){const dir=new THREE.Vector3().subVectors(player.position,enemy.position).setY(0).normalize();enemy.position.addScaledVector(dir,dt*state.enemySpeed);face(enemy,player)}
-  else if(state.enemyWait<=0){state.enemyWait=state.enemyType===2?.9:1.35;if(state.invuln<=0){let dmg=state.enemyDamage*(1-state.armorUp*.055)*classStats[heroClass].defense;if(state.guard){dmg*=.22;state.stamina=Math.max(0,state.stamina-9);if(state.stamina<=0)state.guard=false}else if(state.stamina<=0)dmg*=1.2;state.hp=Math.max(0,state.hp-dmg);pop(state.guard?'دفاع موفق':'−'+fa(dmg)+' سلامتی');if(state.hp<=0)endGame()}}
+  if(dist>1.82){state.enemyWindup=0;const dir=new THREE.Vector3().subVectors(player.position,enemy.position).setY(0).normalize();enemy.position.addScaledVector(dir,dt*state.enemySpeed);face(enemy,player)}
+  else{
+   if(state.enemyWindup<=0&&state.enemyWait<=0){state.enemyWindup=state.enemyType===2?.34:.58;state.enemyWait=state.enemyType===2?1.05:1.45;face(enemy,player);enemy.userData.weapon.rotation.z=-1.48;enemyWarning();enemy.userData.limbs?.filter(l=>l.kind==='arm').forEach(l=>l.mesh.rotation.x=-.95)}
+   if(state.enemyWindup>0){state.enemyWindup-=dt;enemy.userData.weapon.rotation.z+=(-1.48-enemy.userData.weapon.rotation.z)*Math.min(1,dt*12);
+    if(state.enemyWindup<=0){enemy.userData.weapon.rotation.z=-.42;enemy.userData.limbs?.filter(l=>l.kind==='arm').forEach(l=>l.mesh.rotation.x=0);slashFX(enemy,0xff4338,1.12);if(player.position.distanceTo(enemy.position)<2.15){
+     if(state.invuln>0){pop('جاخالی عالی!');state.stamina=Math.min(100,state.stamina+12);state.combo=Math.min(12,state.combo+1)}
+     else{let dmg=state.enemyDamage*(1-state.armorUp*.055)/classStats[heroClass].defense;if(state.guard){dmg*=.22;state.stamina=Math.max(0,state.stamina-9);if(state.stamina<=0)state.guard=false}else if(state.stamina<=0)dmg*=1.2;state.hp=Math.max(0,state.hp-dmg);state.cameraShake=Math.max(state.cameraShake,.22);pop(state.guard?'دفاع موفق':'ضربه دشمن: −'+fa(dmg));if(state.hp<=0)endGame()}
+    }}
+   }
+  }
+  for(let i=combatFX.length-1;i>=0;i--){const f=combatFX[i];f.life-=dt;const t=1-Math.max(0,f.life)/f.max;f.update?.(f.obj,t);if(f.life<=0){scene.remove(f.obj);f.obj.geometry?.dispose();f.obj.material?.dispose();combatFX.splice(i,1)}}
+  state.cameraShake=Math.max(0,state.cameraShake-dt);
   if(frame++%5===0)updateBars();
  }
  const target=new THREE.Vector3(player.position.x,1.25,player.position.z);
  const offset=new THREE.Vector3(Math.sin(cameraYaw)*Math.cos(cameraPitch),Math.sin(cameraPitch),Math.cos(cameraYaw)*Math.cos(cameraPitch)).multiplyScalar(cameraDistance);
- const camPos=target.clone().add(offset);camPos.y+=cameraHeight*.45;camera.position.lerp(camPos,.13);camera.lookAt(target);
+ const camPos=target.clone().add(offset);camPos.y+=cameraHeight*.45;if(state.cameraShake>0){camPos.x+=(Math.random()-.5)*state.cameraShake*1.8;camPos.y+=(Math.random()-.5)*state.cameraShake*1.3}camera.position.lerp(camPos,.22);camera.lookAt(target);
  renderer.render(scene,camera);
 }
 requestAnimationFrame(loop);
