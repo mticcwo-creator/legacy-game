@@ -1,98 +1,522 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#080d14"><title>LEGACY: Rise of Legends — V10 Hero Forge</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>LEGACY: Rise of Legends V11</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;color:#fff;font-family:Tahoma,system-ui,sans-serif;touch-action:none}#game{position:fixed;inset:0;background:radial-gradient(#253441,#080d14)}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) 11px calc(env(safe-area-inset-bottom) + 12px)}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.brand{font-weight:1000;font-size:13px;letter-spacing:1px;text-shadow:0 2px 8px #000}.sub{font-size:9px;color:#b8c5ce;margin-top:3px}.panel{width:44%;max-width:190px;background:#07101bd9;border:1px solid #ffffff2b;border-radius:12px;padding:8px;backdrop-filter:blur(8px)}.label{font-size:9px;color:#d4dce2;display:flex;justify-content:space-between}.bar{height:8px;background:#27323b;border-radius:9px;overflow:hidden;margin:4px 0 7px}.fill{height:100%;width:100%;transition:width .12s;background:linear-gradient(90deg,#16b86a,#a8ef70)}#ehp{background:linear-gradient(90deg,#c52e36,#ff9b48)}#stam{background:linear-gradient(90deg,#1685d0,#68d9ff)}#hint{position:absolute;top:105px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#07101bd9;border:1px solid #ffffff25;border-radius:20px;padding:7px 12px;font-size:10px;color:#f5d69c}#controls{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9px);height:150px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 12px;pointer-events:none}#stick{width:116px;height:116px;border-radius:50%;background:#c9d7e026;border:1px solid #ffffff55;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 6px 25px #0008}#nub{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:linear-gradient(145deg,#fff,#8da1af);border:1px solid white;box-shadow:0 3px 14px #0009}.actions{display:grid;grid-template-columns:repeat(2,62px);gap:8px;align-items:end;pointer-events:auto}.act{border:1px solid #ffffff66;color:white;background:linear-gradient(145deg,#344957f2,#111d29f2);border-radius:50%;width:62px;height:62px;font-weight:900;font-size:10px;box-shadow:0 5px 16px #0009;touch-action:manipulation}.act:active{transform:scale(.91);filter:brightness(1.4)}.act.main{width:72px;height:72px;background:linear-gradient(145deg,#e09b39,#743313);border-color:#ffe0a2}.act.skill{background:linear-gradient(145deg,#7344c8,#26124e);border-color:#c9a8ff}.act.dodge{background:linear-gradient(145deg,#1683a7,#123448)}#toast{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);font-size:24px;font-weight:1000;color:#ffe4a8;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .12s;white-space:nowrap}#combo{position:absolute;top:35%;left:50%;transform:translateX(-50%);font-size:15px;font-weight:1000;color:#fff0a8;text-shadow:0 2px 10px #000;opacity:0}#overlay{position:fixed;inset:0;background:#050a11eF;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:5}.dialog{width:min(360px,100%);background:linear-gradient(160deg,#203340,#0b131c);border:1px solid #d6a65b88;border-radius:20px;padding:22px;box-shadow:0 18px 70px #000d}.dialog h1{margin:0;font-size:27px}.gold{color:#f2c477}.dialog p{font-size:12px;line-height:1.9;color:#c5d0d7}.start{border:0;border-radius:12px;padding:13px 28px;background:linear-gradient(90deg,#bd7b32,#f1c47b);font-weight:1000;color:#211509;font-size:14px}.classrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}.classrow button{background:#1b2b39;border:1px solid #607282;color:white;padding:8px 10px;border-radius:9px;font-size:11px}.classrow button.sel{border-color:#ffc56e;background:#594022}#smallnote{font-size:9px;color:#91a0aa;margin-top:12px}@media(min-width:650px){#controls{max-width:560px;margin:auto}#hud{max-width:600px;left:50%;transform:translateX(-50%);width:100%}}
-</style></head>
-<body><div id="game"></div><div id="hud"><div class="top"><div><div class="brand">LEGACY <span class="gold">: RISE OF LEGENDS</span></div><div class="sub">V10 • HERO FORGE</div></div><div class="panel"><div class="label"><span>قهرمان</span><span id="hpnum">100 / 100</span></div><div class="bar"><div id="hp" class="fill"></div></div><div class="label"><span>استقامت</span><span id="stnum">100</span></div><div class="bar"><div id="stam" class="fill"></div></div><div class="label"><span>دشمن • موج <b id="wave">1</b></span><span id="en">100%</span></div><div class="bar"><div id="ehp" class="fill"></div></div></div></div><div id="hint">نگهبان میدان را شکست بده</div><div id="combo"></div><div id="toast"></div><div id="controls"><div id="stick"><div id="nub"></div></div><div class="actions"><button class="act dodge" id="dodge">جاخالی</button><button class="act skill" id="skill">مهارت</button><button class="act" id="heavy">سنگین</button><button class="act main" id="attack">حمله</button></div></div></div>
-<div id="overlay"><div class="dialog"><h1>LEGACY</h1><div class="gold" style="font-weight:900;letter-spacing:3px">RISE OF LEGENDS</div><p>نبرد را با کنترل لمسی شروع کن. کمبو بساز، حمله دشمن را با هشدار قرمز تشخیص بده و در لحظه مناسب جاخالی بده.</p><div class="classrow"><button class="sel" data-class="warrior">جنگجو</button><button data-class="assassin">اساسین</button><button data-class="ranger">کماندار</button><button data-class="mage">جادوگر</button><button data-class="paladin">پالادین</button></div><button class="start" id="start">ورود به میدان</button><div id="smallnote">V10 • قهرمان‌سازی سه‌بعدی • حالت عمودی</div></div></div>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:white;font-family:Tahoma,Arial;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:12px;left:12px;right:12px;z-index:3;pointer-events:none}
+.panel{background:#101923dd;border:1px solid #ffffff25;border-radius:15px;padding:10px;backdrop-filter:blur(8px)}
+.stats{width:min(310px,75vw)}
+.stat{margin:5px 0}
+.statline{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px}
+.bar{height:9px;background:#293541;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:100%;transition:width .2s}
+#hpFill{background:linear-gradient(90deg,#09b66a,#a5f36c)}
+#stFill{background:linear-gradient(90deg,#087dd7,#5ce3ff)}
+#xpFill{background:linear-gradient(90deg,#8c50ee,#e28aff)}
+#topRight{position:absolute;right:12px;top:12px;text-align:right;font-size:13px;text-shadow:0 2px 5px #000}
+#topRight b{color:#f6ce83;letter-spacing:2px}
+#coins{color:#ffdc86}
+#shopButton{pointer-events:auto;margin-top:8px;background:linear-gradient(120deg,#92561d,#e7bd69);border:1px solid #ffe2a0;color:#241505;padding:9px 15px;border-radius:10px;font-weight:bold}
+#message{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);background:#101923dd;border:1px solid #ffffff35;padding:12px 20px;border-radius:30px;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#controls{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;height:180px;z-index:4;pointer-events:none}
+#stick{position:absolute;right:22px;bottom:0;width:145px;height:145px;border-radius:50%;background:#ffffff30;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:55px;height:55px;border-radius:50%;background:linear-gradient(#fff,#b8c5d0);left:43px;top:43px;box-shadow:0 4px 12px #0008}
+.actions{position:absolute;left:18px;bottom:0;display:grid;grid-template-columns:repeat(2,82px);gap:10px;pointer-events:auto}
+.action{width:82px;height:82px;border-radius:50%;border:1px solid #ffffff70;color:white;font-weight:bold;font-size:12px;box-shadow:0 5px 12px #0005}
+#attack{background:linear-gradient(140deg,#e89c27,#7b3810)}
+#heavy{background:linear-gradient(140deg,#647b90,#192d41)}
+#skill{background:linear-gradient(140deg,#a45aff,#4d168b)}
+#dodge{background:linear-gradient(140deg,#1aa6c9,#07516d)}
+#shop{position:absolute;inset:0;z-index:10;background:#03080ddd;display:none;align-items:center;justify-content:center;padding:14px}
+.shopbox{width:min(440px,100%);max-height:85dvh;overflow:auto;background:linear-gradient(145deg,#293f4c,#101923);border:1px solid #d5ad68;border-radius:20px;padding:16px}
+.shophead{display:flex;justify-content:space-between;align-items:center}
+.shophead h2{color:#ffdc9b;margin:0;font-size:20px}
+.close{background:#273846;color:white;border:1px solid #ffffff44;padding:8px 12px;border-radius:8px}
+.shopbalance{color:#ffdf8d;margin:12px 0;font-size:13px}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.item{background:#0d1925;border:1px solid #ffffff20;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:7px;min-height:130px}
+.item b{font-size:12px;color:#ffe0a6}
+.item small{font-size:10px;color:#bac8d1;line-height:1.7;flex:1}
+.item button{border:0;border-radius:8px;background:linear-gradient(90deg,#9b632b,#e6b968);padding:9px;font-weight:bold;color:#241707}
+.item button:disabled{background:#34434d;color:#9daab2}
+.shopnote{font-size:10px;color:#9eabb4;line-height:1.7;margin-top:12px}
+#classScreen{position:absolute;inset:0;background:#101923;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.classbox{width:min(420px,100%);text-align:center}
+.classbox h1{color:#ffdc9b;letter-spacing:2px}
+.classbox p{font-size:12px;color:#bdc9d1}
+.classgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
+.classbtn{background:#223443;border:1px solid #ffffff30;color:white;padding:15px 7px;border-radius:12px}
+.classbtn.selected{border:2px solid #f4c66e;background:#594426}
+#start{width:100%;padding:15px;background:linear-gradient(90deg,#946020,#f1c978);border:0;border-radius:12px;font-weight:bold;font-size:16px}
+#help{font-size:10px;color:#aab8c2;margin-top:12px}
+@media(orientation:landscape) and (max-height:500px){
+#controls{transform:scale(.75);transform-origin:bottom}
+}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud">
+ <div class="panel stats">
+  <div class="stat"><div class="statline"><span>قهرمان</span><span id="level">سطح ۱</span></div><div class="bar"><div class="fill" id="hpFill"></div></div></div>
+  <div class="stat"><div class="statline"><span>استقامت</span><span id="hpText">100 / 100</span></div><div class="bar"><div class="fill" id="stFill"></div></div></div>
+  <div class="stat"><div class="statline"><span>تجربه</span><span id="xpText">۰ XP</span></div><div class="bar"><div class="fill" id="xpFill"></div></div></div>
+  <div class="statline"><span>موج دشمن: <b id="wave">۱</b></span><span>کمبو: <b id="combo">۰</b></span></div>
+ </div>
+ <div id="topRight"><b>LEGACY</b> : RISE OF LEGENDS<br><span id="className">جنگجو</span><br><span id="coins">🪙 120</span><br><button id="shopButton">⚒ فروشگاه</button></div>
+</div>
+
+<div id="message"></div>
+
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <div class="actions">
+  <button class="action" id="skill">مهارت</button>
+  <button class="action" id="dodge">جاخالی</button>
+  <button class="action" id="attack">حمله</button>
+  <button class="action" id="heavy">سنگین</button>
+ </div>
+</div>
+
+<div id="shop">
+ <div class="shopbox">
+  <div class="shophead"><h2>⚒ فروشگاه قهرمان</h2><button class="close" id="closeShop">بستن ✕</button></div>
+  <div class="shopbalance">موجودی: <b id="shopCoins">۱۲۰</b> سکه</div>
+  <div class="items">
+   <div class="item"><b>⚔️ شمشیر فولادی</b><small>قدرت تمام حمله‌ها را ۲۰٪ افزایش می‌دهد.</small><button data-buy="weapon">خرید • ۸۰ سکه</button></div>
+   <div class="item"><b>🛡️ زره نگهبان</b><small>جان بیشتر و کاهش آسیب دشمن.</small><button data-buy="armor">خرید • ۹۰ سکه</button></div>
+   <div class="item"><b>🧪 معجون درمان</b><small>۴۵ واحد جان بازیابی می‌کند.</small><button data-buy="potion">خرید • ۳۵ سکه</button></div>
+   <div class="item"><b>👢 چکمه چابکی</b><small>سرعت حرکت و کارایی استقامت را افزایش می‌دهد.</small><button data-buy="boots">خرید • ۷۰ سکه</button></div>
+  </div>
+  <div class="shopnote">با شکست دشمن سکه و تجربه دریافت می‌کنی. ارتقاها ذخیره می‌شوند.</div>
+ </div>
+</div>
+
+<div id="classScreen">
+ <div class="classbox">
+  <h1>LEGACY</h1>
+  <p>RISE OF LEGENDS • انتخاب قهرمان</p>
+  <div class="classgrid">
+   <button class="classbtn selected" data-class="warrior">⚔️<br>جنگجو</button>
+   <button class="classbtn" data-class="assassin">🗡️<br>اساسین</button>
+   <button class="classbtn" data-class="ranger">🏹<br>کماندار</button>
+   <button class="classbtn" data-class="mage">🔮<br>جادوگر</button>
+   <button class="classbtn" data-class="paladin">🛡️<br>پالادین</button>
+  </div>
+  <button id="start">شروع ماجراجویی</button>
+  <div id="help">برای حرکت از جوی‌استیک استفاده کن. حمله و مهارت با دکمه‌های سمت چپ.</div>
+ </div>
+</div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const $=s=>document.querySelector(s),root=$('#game');const scene=new THREE.Scene();scene.background=new THREE.Color(0x89969a);scene.fog=new THREE.Fog(0x89969a,18,48);
-const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdcecff,0x35402d,2.1));const sun=new THREE.DirectionalLight(0xffe2b2,2.7);sun.position.set(-7,13,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);const fill=new THREE.PointLight(0x4d8cff,24,24);fill.position.set(0,5,-4);scene.add(fill);
-const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const stone=mat(0x59666c),sand=mat(0x95836a),dark=mat(0x1b2630),armor=mat(0x35546a,.38,.55),gold=mat(0xd4a24e,.35,.55),skin=mat(0xb98261),enemyMat=mat(0x702d35,.5,.3),bladeMat=mat(0xdce8f0,.2,.85);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(22,72),sand);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);const ring=new THREE.Mesh(new THREE.RingGeometry(8.7,9.25,72),gold);ring.rotation.x=-Math.PI/2;ring.position.y=.025;scene.add(ring);for(let i=0;i<20;i++){let a=i/20*Math.PI*2;let p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,2.7,8),stone);p.position.set(Math.cos(a)*10,1.35,Math.sin(a)*10);p.castShadow=true;scene.add(p);let cap=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.2,8),gold);cap.position.set(p.position.x,2.75,p.position.z);scene.add(cap)}
-function mesh(parent,geo,material,pos){let o=new THREE.Mesh(geo,material);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function buildFighter(isEnemy=false,cls='warrior'){
- const g=new THREE.Group(),weapon=new THREE.Group();
- const palettes={warrior:[0x315a79,0xd7a64e,0x263746],assassin:[0x292c3b,0x8d5bc8,0x151923],ranger:[0x355d43,0xc39a55,0x243b2c],mage:[0x443b83,0x65c9e8,0x252044],paladin:[0x9b7938,0xf2d58a,0xeee7d2]};
- const [mainC,trimC,clothC]=isEnemy?[0x712e39,0xd45a4e,0x321c28]:(palettes[cls]||palettes.warrior);
- const main=mat(mainC,.42,.35),trim=mat(trimC,.3,.62),cloth=mat(clothC,.88,0),faceMat=isEnemy?mat(0x9c6254):mat(0xc98e69),skinDark=mat(0x80543f),eye=mat(0x111a22,.25),glow=mat(cls==='mage'?0x71dfff:cls==='assassin'?0xb78aff:0xffd27a,.2,.3);
- const box=(parent,w,h,d,m,pos,bevel=.06)=>{let o=mesh(parent,new THREE.BoxGeometry(w,h,d),m,pos);return o};
- // Proportioned, articulated, toy-hero silhouette: broad torso, clear waist and boots.
- const pelvis=new THREE.Group();pelvis.position.y=1.02;g.add(pelvis);
- box(pelvis,.68,.38,.38,cloth,[0,0,0]);box(pelvis,.74,.12,.43,trim,[0,.19,0]);
- const torsoPivot=new THREE.Group();torsoPivot.position.y=1.2;g.add(torsoPivot);
- box(torsoPivot,.9,.82,.46,main,[0,.37,0]);
- // chest panel and layered shoulder/waist details
- box(torsoPivot,.62,.48,.045,trim,[0,.4,.245]);box(torsoPivot,.48,.32,.055,main,[0,.42,.278]);
- box(torsoPivot,.12,.5,.06,trim,[0,.39,.315]);
- for(const side of [-1,1]){let pad=mesh(torsoPivot,new THREE.SphereGeometry(.25,12,10),trim,[side*.51,.69,0]);pad.scale.set(1,.7,1.12);}
- // Neck and oversized readable head
- mesh(g,new THREE.CylinderGeometry(.13,.15,.2,10),skinDark,[0,1.98,0]);
- const headPivot=new THREE.Group();headPivot.position.set(0,2.28,0);g.add(headPivot);
- box(headPivot,.55,.57,.5,faceMat,[0,0,0]);
- // eyes on the front (+Z), brows, nose and mouth
- for(const side of [-1,1]){box(headPivot,.105,.075,.025,eye,[side*.13,.07,.258]);box(headPivot,.14,.035,.035,trim,[side*.13,.16,.26]);}
- box(headPivot,.07,.09,.07,skinDark,[0,-.015,.29]);box(headPivot,.16,.025,.025,eye,[0,-.16,.265]);
- // Hair / helmet silhouette differs by class
- if(isEnemy||cls==='warrior'||cls==='paladin'){
-  box(headPivot,.61,.16,.55,trim,[0,.29,-.005]);box(headPivot,.12,.25,.56,trim,[0,.18,.02]);
- }else if(cls==='assassin'){
-  let hood=mesh(headPivot,new THREE.SphereGeometry(.34,12,10),cloth,[0,.1,-.055]);hood.scale.set(1,1.02,1);box(headPivot,.58,.13,.25,trim,[0,.17,.22]);
- }else if(cls==='mage'){
-  let hat=mesh(headPivot,new THREE.ConeGeometry(.38,.48,7),trim,[0,.49,0]);hat.rotation.y=.2;box(headPivot,.68,.07,.58,main,[0,.27,0]);
+
+const $=id=>document.getElementById(id);
+const game=$('game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91a4a8);
+scene.fog=new THREE.Fog(0x91a4a8,22,65);
+
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+game.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdcecff,0x6d5943,2));
+const sun=new THREE.DirectionalLight(0xffe0b0,2.4);
+sun.position.set(-8,15,8);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+scene.add(sun);
+
+const mat=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const floor=new THREE.Mesh(new THREE.CircleGeometry(35,64),mat(0x9c896d));
+floor.rotation.x=-Math.PI/2;
+floor.receiveShadow=true;
+scene.add(floor);
+
+const grid=new THREE.GridHelper(70,35,0x786c5d,0x897c68);
+grid.position.y=.015;
+scene.add(grid);
+
+for(let i=0;i<8;i++){
+ const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,4,10),mat(0x566879));
+ pillar.position.set(Math.sin(i*Math.PI/4)*13,2,Math.cos(i*Math.PI/4)*13);
+ pillar.castShadow=true;scene.add(pillar);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.25,12),mat(0xc08b3b,.4,.4));
+ cap.position.set(pillar.position.x,4.1,pillar.position.z);scene.add(cap);
+}
+
+const state={
+ hp:100,maxHp:100,st:100,maxSt:100,xp:0,level:1,coins:120,
+ wave:1,combo:0,comboTimer:0,weapon:0,armor:0,boots:0,
+ hero:null,enemy:null,heroParts:{},enemies:[],
+ selected:'warrior',yaw:0,attackCd:0,skillCd:0,dodge:0,
+ enemyTimer:1.5,dead:false,playing:false,walk:0
+};
+
+const names={warrior:'جنگجو',assassin:'اساسین',ranger:'کماندار',mage:'جادوگر',paladin:'پالادین'};
+const colors={warrior:0x174f62,assassin:0x272b38,ranger:0x476c3c,mage:0x49326e,paladin:0x9d782d};
+const saveKey='legacy_v11_save';
+
+try{
+ const saved=JSON.parse(localStorage.getItem(saveKey)||'{}');
+ for(const k of ['coins','weapon','armor','boots','xp','level','wave'])if(Number.isFinite(saved[k]))state[k]=saved[k];
+ state.maxHp=100+state.armor*20;
+ state.hp=state.maxHp;
+}catch(e){}
+
+function save(){
+ try{localStorage.setItem(saveKey,JSON.stringify({
+ coins:state.coins,weapon:state.weapon,armor:state.armor,
+ boots:state.boots,xp:state.xp,level:state.level,wave:state.wave
+ }))}catch(e){}
+}
+
+function box(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
+}
+
+function sphere(parent,r,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+
+function makeHero(){
+ if(state.hero)scene.remove(state.hero);
+ const root=new THREE.Group();
+ const skin=mat(0xdba477);
+ const cloth=mat(colors[state.selected]);
+ const dark=mat(0x202c36);
+ const gold=mat(0xdcae4e,.35,.55);
+ const metal=mat(0x9eb3bd,.3,.7);
+ const parts={};
+ parts.body=box(root,.85,1.15,.42,cloth,0,1.55,0);
+ parts.head=sphere(root,.39,skin,0,2.45,0);
+ parts.hair=sphere(root,.4,mat(state.selected==='mage'?0x30264b:0x292a31),0,2.72,-.03);
+ parts.armL=box(root,.23,.95,.25,skin,-.61,1.55,0);
+ parts.armR=box(root,.23,.95,.25,skin,.61,1.55,0);
+ parts.legL=box(root,.29,.85,.32,dark,-.23,.52,0);
+ parts.legR=box(root,.29,.85,.32,dark,.23,.52,0);
+ parts.shoulderL=sphere(root,.29,gold,-.64,2.02,0);
+ parts.shoulderR=sphere(root,.29,gold,.64,2.02,0);
+ parts.bootL=box(root,.35,.22,.52,gold,-.23,.1,.08);
+ parts.bootR=box(root,.35,.22,.52,gold,.23,.1,.08);
+
+ if(state.selected==='assassin'){
+  parts.hair.scale.set(1.05,.5,1.1);
+  box(root,.94,.18,.5,dark,0,2.1,0);
+ }
+ if(state.selected==='paladin'){
+  parts.body.material=mat(0x9a792c,.3,.45);
+  box(root,1.04,.2,.55,gold,0,1.92,0);
+ }
+ if(state.selected==='mage'){
+  parts.hair.material=mat(0x211c42);
+  const staff=box(root,.08,2,.08,mat(0x754b2d),.8,1.3,0);
+  sphere(root,.2,mat(0x8c4cff,.25,.6),.8,2.35,0);
+  parts.staff=staff;
+ }
+ if(state.selected==='ranger'){
+  const bow=new THREE.Mesh(new THREE.TorusGeometry(.4,.045,8,24,Math.PI),gold);
+  bow.position.set(.82,1.7,0);root.add(bow);parts.bow=bow;
+ }
+ const weapon=box(root,.1,1.25,.12,metal,.82,1.25,.02);
+ weapon.rotation.z=-.2;
+ parts.weapon=weapon;
+ root.position.set(0,0,0);
+ scene.add(root);
+ state.hero=root;state.heroParts=parts;
+}
+
+function makeEnemy(x,z){
+ const g=new THREE.Group();
+ const red=mat(0x8d3336),skin=mat(0xb77b5c),dark=mat(0x252a32);
+ box(g,.85,1.2,.45,red,0,1.5,0);
+ sphere(g,.38,skin,0,2.4,0);
+ box(g,.23,.95,.24,skin,-.62,1.5,0);
+ box(g,.23,.95,.24,skin,.62,1.5,0);
+ box(g,.3,.85,.32,dark,-.24,.5,0);
+ box(g,.3,.85,.32,dark,.24,.5,0);
+ const sword=box(g,.1,1,.12,mat(0xb5c4cb,.3,.7),.8,1.35,0);
+ sword.rotation.z=-.3;
+ g.position.set(x,0,z);
+ scene.add(g);
+ const e={mesh:g,hp:70+state.wave*15,max:70+state.wave*15,cd:1.3,wind:0,recover:0,sword};
+ state.enemies.push(e);return e;
+}
+
+function spawnWave(){
+ state.enemies.forEach(e=>scene.remove(e.mesh));
+ state.enemies=[];
+ const count=Math.min(2+state.wave,7);
+ for(let i=0;i<count;i++){
+  const a=i/count*Math.PI*2;
+  makeEnemy(Math.sin(a)*8,Math.cos(a)*8);
+ }
+ updateUI();
+}
+
+function toast(t){
+ const el=$('message');el.textContent=t;el.style.opacity=1;
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.style.opacity=0,1500);
+}
+
+function updateUI(){
+ $('hpFill').style.width=(state.hp/state.maxHp*100)+'%';
+ $('stFill').style.width=(state.st/state.maxSt*100)+'%';
+ $('xpFill').style.width=(state.xp/100*100)+'%';
+ $('hpText').textContent=Math.ceil(state.hp)+' / '+state.maxHp;
+ $('level').textContent='سطح '+state.level;
+ $('xpText').textContent=state.xp+' XP';
+ $('wave').textContent=state.wave;
+ $('combo').textContent=state.combo;
+ $('coins').textContent='🪙 '+state.coins;
+ $('shopCoins').textContent=state.coins;
+ $('className').textContent=names[state.selected];
+ document.querySelectorAll('[data-buy]').forEach(b=>{
+  const k=b.dataset.buy;
+  const price={weapon:80+state.weapon*65,armor:90+state.armor*70,boots:70+state.boots*55,potion:35}[k];
+  b.textContent='خرید • '+price+' سکه';
+  b.disabled=state.coins<price||(k!=='potion'&&state[k]>=5);
+ });
+}
+
+function buy(k){
+ const price={weapon:80+state.weapon*65,armor:90+state.armor*70,boots:70+state.boots*55,potion:35}[k];
+ if(state.coins<price)return toast('سکه کافی نیست');
+ if(k==='potion'&&state.hp>=state.maxHp)return toast('جان شما کامل است');
+ if(k!=='potion'&&state[k]>=5)return toast('حداکثر ارتقا');
+ state.coins-=price;
+ if(k==='weapon')state.weapon++;
+ if(k==='armor'){state.armor++;state.maxHp+=20;state.hp=Math.min(state.maxHp,state.hp+20)}
+ if(k==='boots')state.boots++;
+ if(k==='potion')state.hp=Math.min(state.maxHp,state.hp+45);
+ save();updateUI();toast('خرید با موفقیت انجام شد');
+}
+
+document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.buy)));
+$('shopButton').onclick=()=>{$('shop').style.display='flex';updateUI()};
+$('closeShop').onclick=()=>{$('shop').style.display='none'};
+$('shop').addEventListener('click',e=>{if(e.target===$('shop'))$('shop').style.display='none'});
+
+document.querySelectorAll('[data-class]').forEach(b=>b.onclick=()=>{
+ state.selected=b.dataset.class;
+ document.querySelectorAll('[data-class]').forEach(x=>x.classList.toggle('selected',x===b));
+});
+
+$('start').onclick=()=>{
+ $('classScreen').style.display='none';
+ state.playing=true;
+ makeHero();spawnWave();updateUI();
+ try{if(screen.orientation?.lock)screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
+};
+
+function nearestEnemy(){
+ let best=null,dist=Infinity;
+ for(const e of state.enemies){
+  const d=e.mesh.position.distanceTo(state.hero.position);
+  if(d<dist){dist=d;best=e}
+ }
+ return dist<4.2?best:null;
+}
+
+function damageEnemy(amount,heavy=false){
+ if(!state.playing||state.dead)return;
+ const e=nearestEnemy();
+ if(!e){toast('دشمنی در محدوده نیست');return}
+ e.hp-=amount*(1+state.weapon*.2);
+ const dir=e.mesh.position.clone().sub(state.hero.position).normalize();
+ e.mesh.position.addScaledVector(dir,heavy?1.3:.55);
+ e.mesh.rotation.y=Math.atan2(dir.x,dir.z);
+ e.mesh.scale.set(.92,1.06,.92);
+ state.combo++;state.comboTimer=2.2;
+ state.xp+=heavy?9:5;
+ if(state.xp>=100){
+  state.xp-=100;state.level++;
+  state.maxHp+=10;state.hp=state.maxHp;
+  toast('سطح جدید! سطح '+state.level);
+ }
+ if(e.hp<=0){
+  scene.remove(e.mesh);state.enemies=state.enemies.filter(x=>x!==e);
+  state.coins+=35+state.wave*8;
+  state.xp+=15;save();
+  toast('دشمن شکست خورد! سکه دریافت کردی');
+  if(state.enemies.length===0){
+   state.wave++;state.hp=Math.min(state.maxHp,state.hp+15);
+   setTimeout(spawnWave,1000);
+  }
+ }
+ updateUI();
+}
+
+function attack(){
+ if(state.attackCd>0)return;
+ state.attackCd=.42;
+ damageEnemy(state.selected==='assassin'?32:24);
+ state.heroParts.armR.rotation.x=-1;
+ setTimeout(()=>{if(state.heroParts.armR)state.heroParts.armR.rotation.x=0},170);
+}
+
+function heavy(){
+ if(state.attackCd>0||state.st<18)return;
+ state.st-=18;state.attackCd=.9;
+ damageEnemy(state.selected==='mage'?75:65,true);
+ state.heroParts.armR.rotation.x=-1.8;
+ setTimeout(()=>{if(state.heroParts.armR)state.heroParts.armR.rotation.x=0},280);
+ updateUI();
+}
+
+function skill(){
+ if(state.skillCd>0)return toast('مهارت هنوز آماده نیست');
+ state.skillCd=7;
+ if(state.selected==='paladin'){
+  state.hp=Math.min(state.maxHp,state.hp+35);
+  damageEnemy(42);
+  toast('ضربه مقدس!');
+ }else if(state.selected==='mage'){
+  damageEnemy(80,true);toast('انفجار جادویی!');
+ }else if(state.selected==='ranger'){
+  damageEnemy(60,true);toast('باران تیر!');
+ }else if(state.selected==='assassin'){
+  damageEnemy(90,true);toast('یورش سایه!');
  }else{
-  box(headPivot,.62,.14,.52,cloth,[0,.27,-.015]);box(headPivot,.13,.3,.5,trim,[0,.12,-.02]);
+  damageEnemy(70,true);toast('ضربه جنگجو!');
  }
- // Articulated arm and leg pivots; animation rotates joints, not mesh centers.
- const limbs=[];
- for(const side of [-1,1]){
-  const armPivot=new THREE.Group();armPivot.position.set(side*.55,1.78,0);g.add(armPivot);
-  mesh(armPivot,new THREE.SphereGeometry(.19,12,10),trim,[0,0,0]);
-  box(armPivot,.23,.48,.25,main,[0,-.29,0]);
-  mesh(armPivot,new THREE.SphereGeometry(.145,10,8),faceMat,[0,-.58,.015]);
-  box(armPivot,.2,.13,.22,trim,[0,-.66,.015]);
-  const legPivot=new THREE.Group();legPivot.position.set(side*.23,1.0,0);g.add(legPivot);
-  box(legPivot,.29,.55,.32,cloth,[0,-.29,0]);
-  box(legPivot,.32,.2,.43,trim,[0,-.62,.08]);
-  limbs.push({arm:armPivot,leg:legPivot,s:side});
+ updateUI();
+}
+
+function dodge(){
+ if(state.st<20)return toast('استقامت کافی نیست');
+ state.st-=20;state.dodge=.4;
+ const dir=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw));
+ state.hero.position.addScaledVector(dir,2.5);
+ updateUI();
+}
+
+$('attack').onclick=attack;
+$('heavy').onclick=heavy;
+$('skill').onclick=skill;
+$('dodge').onclick=dodge;
+
+let joy={x:0,y:0,id:null};
+const stick=$('stick'),knob=$('knob');
+function joyMove(e){
+ const r=stick.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+ const max=48,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ joy.x=dx/max;joy.y=dy/max;
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
+}
+stick.addEventListener('pointerdown',e=>{
+ joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e);
+});
+stick.addEventListener('pointermove',e=>{if(joy.id===e.pointerId)joyMove(e)});
+function joyEnd(e){
+ if(joy.id!==e.pointerId)return;
+ joy.id=null;joy.x=joy.y=0;knob.style.transform='translate(0,0)';
+}
+stick.addEventListener('pointerup',joyEnd);
+stick.addEventListener('pointercancel',joyEnd);
+
+const clock=new THREE.Clock();
+let cameraYaw=0;
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(state.playing&&!state.dead&&state.hero){
+  state.attackCd=Math.max(0,state.attackCd-dt);
+  state.skillCd=Math.max(0,state.skillCd-dt);
+  state.dodge=Math.max(0,state.dodge-dt);
+  state.comboTimer=Math.max(0,state.comboTimer-dt);
+  if(state.comboTimer===0)state.combo=0;
+
+  const h=state.hero;
+  const forward=new THREE.Vector3(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
+  const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+  const move=new THREE.Vector3();
+  move.addScaledVector(forward,-joy.y);
+  move.addScaledVector(right,joy.x);
+  const moving=move.lengthSq()>.02;
+  if(moving){
+   move.normalize();
+   const speed=(joy.y<-.65&&state.st>0?6.2:3.7)*(1+state.boots*.08);
+   h.position.addScaledVector(move,speed*dt);
+   h.rotation.y=Math.atan2(move.x,move.z);
+   state.walk+=dt*(speed>5?13:8);
+   h.position.y=Math.abs(Math.sin(state.walk))*.07;
+   state.heroParts.legL.rotation.x=Math.sin(state.walk)*.65;
+   state.heroParts.legR.rotation.x=-Math.sin(state.walk)*.65;
+   state.heroParts.armL.rotation.x=-Math.sin(state.walk)*.4;
+   if(joy.y<-.65)state.st=Math.max(0,state.st-dt*5);
+  }else{
+   state.heroParts.legL.rotation.x*=.8;
+   state.heroParts.legR.rotation.x*=.8;
+   state.heroParts.armL.rotation.x*=.8;
+   state.st=Math.min(state.maxSt,state.st+dt*13);
+  }
+
+  h.position.x=THREE.MathUtils.clamp(h.position.x,-25,25);
+  h.position.z=THREE.MathUtils.clamp(h.position.z,-25,25);
+
+  for(const e of state.enemies){
+   const ep=e.mesh.position;
+   const dir=h.position.clone().sub(ep);dir.y=0;
+   const dist=dir.length();
+   if(dist>1.55){
+    dir.normalize();ep.addScaledVector(dir,dt*(1.15+state.wave*.035));
+    e.mesh.rotation.y=Math.atan2(dir.x,dir.z);
+   }else{
+    e.cd-=dt;
+    if(e.cd<=0&&e.wind<=0&&e.recover<=0)e.wind=.65;
+    if(e.wind>0){
+     e.wind-=dt;e.sword.rotation.z=-1.3;
+     if(e.wind<=0){
+      if(state.dodge<=0){
+       state.hp=Math.max(0,state.hp-(10+state.wave*1.5)*(1-state.armor*.1));
+       toast('ضربه دشمن!');
+       if(state.hp<=0){state.dead=true;toast('شکست خوردی! صفحه را تازه کن')}
+      }else toast('جاخالی عالی!');
+      e.recover=.7;e.cd=1.5;
+     }
+    }else if(e.recover>0){e.recover-=dt;e.sword.rotation.z=-.3}
+   }
+  }
+
+  const target=new THREE.Vector3(h.position.x,2.4,h.position.z-6.5);
+  camera.position.lerp(target,.09);
+  camera.lookAt(h.position.x,1.3,h.position.z);
+  cameraYaw=0;
+  updateUI();
  }
- // Cape and class insignia
- if(['warrior','assassin','mage','paladin'].includes(cls)||isEnemy){let cape=box(g,.62,.85,.1,cloth,[0,1.35,-.32]);cape.rotation.x=-.12;}
- let emblem=mesh(torsoPivot,new THREE.OctahedronGeometry(.12,0),glow,[0,.43,.34]);
- // Weapon grip and class-specific silhouette
- const grip=mesh(weapon,new THREE.CylinderGeometry(.045,.05,.34,8),cloth,[0,.02,0]);
- if(cls==='ranger'&&!isEnemy){let bow=mesh(weapon,new THREE.TorusGeometry(.48,.045,8,24,Math.PI*1.35),trim,[0,.58,0]);bow.rotation.z=-Math.PI/2;mesh(weapon,new THREE.CylinderGeometry(.012,.012,1.0,6),glow,[0,.58,.015]);}
- else if(cls==='mage'&&!isEnemy){mesh(weapon,new THREE.CylinderGeometry(.055,.075,1.45,8),trim,[0,.62,0]);let orb=mesh(weapon,new THREE.SphereGeometry(.19,12,10),glow,[0,1.38,0]);orb.userData.isOrb=true;}
- else if(cls==='paladin'&&!isEnemy){mesh(weapon,new THREE.BoxGeometry(.2,.82,.13),trim,[0,.62,0]);mesh(weapon,new THREE.BoxGeometry(.58,.13,.17),trim,[0,.56,0]);}
- else {mesh(weapon,new THREE.BoxGeometry(cls==='assassin'&&!isEnemy?.075:.13,cls==='assassin'&&!isEnemy?.72:1.0,.07),bladeMat,[0,.62,0]);mesh(weapon,new THREE.BoxGeometry(.42,.075,.13),trim,[0,.15,0]);}
- weapon.position.set(.76,1.34,.08);weapon.rotation.z=-.2;g.add(weapon);
- if(cls==='assassin'&&!isEnemy){let off=weapon.clone();off.position.x=-.76;off.rotation.z=.2;g.add(off);}
- g.userData={limbs,weapon,head:headPivot,torso:torsoPivot,cls,phase:0,hit:0,emblem};return g;
+ renderer.render(scene,camera);
 }
-let player=buildFighter(false,'warrior'),enemy=buildFighter(true);scene.add(player,enemy);player.position.set(0,0,3.2);player.rotation.y=Math.PI;enemy.position.set(0,0,-3.8);enemy.scale.setScalar(1.13);
-const shadowMat=new THREE.MeshBasicMaterial({color:0x101419,transparent:true,opacity:.26});for(let o of [player,enemy]){let sh=new THREE.Mesh(new THREE.CircleGeometry(.7,24),shadowMat);sh.rotation.x=-Math.PI/2;sh.position.y=.025;o.add(sh)}
-const state={hp:100,maxHp:100,ehp:100,maxE:100,st:100,mx:0,my:0,attack:0,heavy:0,dodge:0,inv:0,skill:0,enemyTimer:1.1,enemyWind:0,enemyRecover:0,dead:false,won:false,wave:1,combo:0,comboTime:0,walk:0,shake:0,flash:0,cls:'warrior',lastHit:0};
-const toast=t=>{$('#toast').textContent=t;$('#toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').style.opacity=0,650)};function bars(){$('#hp').style.width=state.hp/state.maxHp*100+'%';$('#ehp').style.width=state.ehp/state.maxE*100+'%';$('#stam').style.width=state.st+'%';$('#hpnum').textContent=Math.ceil(state.hp)+' / '+state.maxHp;$('#stnum').textContent=Math.ceil(state.st);$('#en').textContent=Math.ceil(state.ehp/state.maxE*100)+'%';$('#wave').textContent=state.wave}
-function face(a,b){let d=new THREE.Vector3().subVectors(b.position,a.position);a.rotation.y=Math.atan2(d.x,d.z)}function burst(pos,color=0xffc15b,count=18,power=2){for(let i=0;i<count;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.045,6,6),new THREE.MeshBasicMaterial({color,transparent:true}));m.position.copy(pos);scene.add(m);let v=new THREE.Vector3((Math.random()-.5)*power,Math.random()*power,(Math.random()-.5)*power);particles.push({m,v,life:.45+Math.random()*.3})}}
-let particles=[];function slash(){let geo=new THREE.TorusGeometry(.95,.055,6,32,Math.PI*1.35),m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffe2a0,transparent:true,opacity:.95}));m.position.copy(enemy.position);m.position.y=1.3;m.rotation.x=Math.PI/2;m.rotation.z=Math.random()*6;scene.add(m);particles.push({m,v:new THREE.Vector3(0,1.8,0),life:.28,ring:true})}
-function hit(dmg,heavy=false){let dist=player.position.distanceTo(enemy.position);if(dist>2.65)return toast('برد ضربه کافی نیست');face(player,enemy);state.ehp=Math.max(0,state.ehp-dmg);state.combo++;state.comboTime=2.2;state.shake=heavy?.42:.2;enemy.userData.hit=.25;let push=new THREE.Vector3().subVectors(enemy.position,player.position).setY(0).normalize();enemy.position.addScaledVector(push,heavy?1.15:.42);burst(enemy.position.clone().add(new THREE.Vector3(0,1.25,0)),heavy?0xff8a35:0xffdf8a,heavy?34:18,heavy?4:2.5);slash();$('#combo').textContent=state.combo>1?`${state.combo} HIT COMBO`:'HIT';$('#combo').style.opacity=1;bars();if(heavy)toast('ضربه کوبنده!');else if(state.combo>=3)toast('کمبوی عالی!');if(state.ehp<=0){state.won=true;toast('پیروزی!');$('#hint').textContent='نگهبان شکست خورد • موج بعدی آماده شو';setTimeout(nextWave,1400)}}
-function attack(){if(state.dead||state.won||state.attack>0||state.heavy>0)return;state.attack=.48;player.userData.hit=.42;player.userData.weapon.rotation.x=-1.35;player.userData.weapon.rotation.z=-.9;hit(state.cls==='assassin'?30:state.cls==='paladin'?25:state.cls==='mage'?27:24)}function heavy(){if(state.dead||state.won||state.heavy>0||state.st<24)return;state.st-=24;state.heavy=.72;player.userData.hit=.72;player.userData.weapon.rotation.x=-1.8;bars();setTimeout(()=>{if(!state.dead){hit(state.cls==='assassin'?66:state.cls==='mage'?72:state.cls==='paladin'?68:60,true)}},180)}function dodge(){if(state.dead||state.won||state.dodge>0||state.st<16)return;state.st-=16;state.dodge=.42;state.inv=.58;let fwd=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw)),right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));let v=right.multiplyScalar(state.mx).add(fwd.multiplyScalar(state.my));if(v.length()<.1)v.set(0,0,1);v.normalize();player.position.addScaledVector(v,2.05);state.shake=.16;burst(player.position.clone().add(new THREE.Vector3(0,.1,0)),0x9bdcff,12,1.6);bars()}
-function skill(){if(state.dead||state.won||state.skill>0||state.st<35)return;state.st-=35;state.skill=4.5;state.shake=.55;face(player,enemy);let d=state.cls==='assassin'?105:state.cls==='mage'?112:state.cls==='paladin'?96:92;hit(d,true);burst(player.position.clone().add(new THREE.Vector3(0,1.1,0)),state.cls==='mage'?0x9b75ff:0x66dfff,42,4);toast('قدرت ویژه!');bars()}
-function nextWave(){if(!state.won)return;state.wave++;state.won=false;state.ehp=100+state.wave*24;state.maxE=state.ehp;state.hp=Math.min(state.maxHp,state.hp+18);enemy.position.set((Math.random()-.5)*4,0,-4.2);enemy.scale.setScalar(1.1+state.wave*.025);$('#hint').textContent=`موج ${state.wave} • دشمن قوی‌تر شده`;bars();toast('موج جدید!')}
-$('#attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});$('#heavy').addEventListener('pointerdown',e=>{e.preventDefault();heavy()});$('#dodge').addEventListener('pointerdown',e=>{e.preventDefault();dodge()});$('#skill').addEventListener('pointerdown',e=>{e.preventDefault();skill()});
-const stick=$('#stick'),nub=$('#nub');let pid=null;function setStick(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=39,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max}nub.style.transform=`translate(${dx}px,${dy}px)`;state.mx=dx/max;state.my=-dy/max}stick.addEventListener('pointerdown',e=>{pid=e.pointerId;stick.setPointerCapture(pid);setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pid)setStick(e)});function release(e){if(e.pointerId===pid){pid=null;state.mx=state.my=0;nub.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
-document.querySelectorAll('[data-class]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-class]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');state.cls=b.dataset.class;scene.remove(player);player=buildFighter(false,state.cls);scene.add(player);player.position.set(0,0,3.2);toast('کلاس انتخاب شد')});
-$('#start').onclick=()=>{$('#overlay').style.display='none';if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.disableVerticalSwipes?.();Telegram.WebApp.lockOrientation?.()}try{screen.orientation?.lock?.('portrait')?.catch(()=>{})}catch(e){}};
-let last=performance.now(),camTarget=new THREE.Vector3(),dustClock=0;function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.035);last=now;let moving=Math.hypot(state.mx,state.my)>.08;if(!state.dead&&!state.won){if(moving&&state.dodge<=0){let speed=state.st>0?4.5:3.1;let fwd=new THREE.Vector3(Math.sin(cameraYaw),0,-Math.cos(cameraYaw)),right=new THREE.Vector3(Math.cos(cameraYaw),0,Math.sin(cameraYaw));let dir=right.multiplyScalar(state.mx).add(fwd.multiplyScalar(state.my)).normalize();player.position.addScaledVector(dir,dt*speed*Math.min(1,Math.hypot(state.mx,state.my)));player.rotation.y=Math.atan2(dir.x,dir.z);state.walk+=dt*(state.st>0?12:8);dustClock+=dt;if(dustClock>.13){dustClock=0;let puff=new THREE.Mesh(new THREE.SphereGeometry(.09,7,6),new THREE.MeshBasicMaterial({color:0xc9b18a,transparent:true,opacity:.38}));puff.position.set(player.position.x,.12,player.position.z);scene.add(puff);particles.push({m:puff,v:new THREE.Vector3((Math.random()-.5)*.5,.65,(Math.random()-.5)*.5),life:.42})}state.st=Math.max(0,state.st-dt*3.2)}else state.st=Math.min(100,state.st+dt*19);
-state.attack=Math.max(0,state.attack-dt);state.heavy=Math.max(0,state.heavy-dt);state.dodge=Math.max(0,state.dodge-dt);state.inv=Math.max(0,state.inv-dt);state.skill=Math.max(0,state.skill-dt);state.comboTime-=dt;if(state.comboTime<=0){state.combo=0;$('#combo').style.opacity=0}let ud=player.userData;ud.phase=state.walk;player.position.y=moving?Math.abs(Math.sin(state.walk*2))*.075:THREE.MathUtils.damp(player.position.y,0,10,dt);ud.torso.rotation.z=moving?Math.sin(state.walk)*.035:THREE.MathUtils.damp(ud.torso.rotation.z,0,8,dt);ud.limbs.forEach((l)=>{let swing=moving?Math.sin(state.walk+(l.s<0?0:Math.PI))*.88:0;l.leg.rotation.x=swing;l.arm.rotation.x=-swing*.72+(ud.hit>0?-.85:0);l.arm.rotation.z=l.s*(moving?.08:0)});ud.torso.rotation.x=moving?Math.sin(state.walk*2)*.045:THREE.MathUtils.damp(ud.torso.rotation.x,0,8,dt);ud.head.rotation.y=moving?Math.sin(state.walk*.5)*.045:0;player.position.x=THREE.MathUtils.clamp(player.position.x,-7.7,7.7);player.position.z=THREE.MathUtils.clamp(player.position.z,-7.7,7.7);ud.hit=Math.max(0,ud.hit-dt);if(state.attack===0&&state.heavy===0){ud.weapon.rotation.x=THREE.MathUtils.damp(ud.weapon.rotation.x,0,13,dt);ud.weapon.rotation.z=THREE.MathUtils.damp(ud.weapon.rotation.z,-.2,10,dt);}
-let dist=enemy.position.distanceTo(player.position);if(state.enemyWind>0){state.enemyWind-=dt;enemy.userData.weapon.rotation.x=-1.25;if(state.enemyWind<=0){if(dist<2.8&&state.inv<=0){state.hp=Math.max(0,state.hp-(9+state.wave*1.7));state.shake=.34;burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0xff453d,16,2.5);toast('ضربه دشمن!');if(state.hp<=0){state.dead=true;toast('شکست خوردی');$('#hint').textContent='برای تلاش دوباره صفحه را تازه‌سازی کن'}}else if(dist<2.8)toast('جاخالی موفق!');enemy.userData.weapon.rotation.x=0;state.enemyRecover=.65;bars()}}else if(state.enemyRecover>0){state.enemyRecover-=dt}else{state.enemyTimer-=dt;if(dist>1.8){let dir=new THREE.Vector3().subVectors(player.position,enemy.position).setY(0).normalize();enemy.position.addScaledVector(dir,dt*(1.15+state.wave*.035));face(enemy,player)}else if(state.enemyTimer<=0){state.enemyTimer=1.6;state.enemyWind=.62;face(enemy,player);toast('حمله دشمن! جاخالی بده');let warning=new THREE.Mesh(new THREE.RingGeometry(.75,1.25,32),new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.85,side:THREE.DoubleSide}));warning.rotation.x=-Math.PI/2;warning.position.copy(player.position);warning.position.y=.04;scene.add(warning);particles.push({m:warning,v:new THREE.Vector3(),life:.62,ring:true})}}
-}
-for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.m.position.addScaledVector(p.v,dt);p.v.y-=dt*4;if(p.m.material.opacity!==undefined)p.m.material.opacity=Math.max(0,p.life*2);if(p.life<=0){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();particles.splice(i,1)}}
-let shake=state.shake;state.shake=Math.max(0,state.shake-dt*2.7);camera.position.lerp(new THREE.Vector3(player.position.x,4.0,player.position.z+7.6),.1);if(shake>0){camera.position.x+=(Math.random()-.5)*shake*.25;camera.position.y+=(Math.random()-.5)*shake*.2}camTarget.set(player.position.x,1.35,player.position.z-1.6);camera.lookAt(camTarget);renderer.render(scene,camera)}
-let cameraYaw=0;bars();requestAnimationFrame(loop);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
-</script></body></html>
+animate();
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+});
+updateUI();
+</script>
+</body>
+</html>
