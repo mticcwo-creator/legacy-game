@@ -62,3 +62,4 @@ for(const e of enemies){if(e.dead)continue;const d=e.mesh.position.distanceTo(pl
 const target=new THREE.Vector3(player.position.x,4.6,player.position.z+8.5);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.35,player.position.z-1.1);scene.traverse(o=>{if(o.userData.billboard)o.quaternion.copy(camera.quaternion)});updateUI()}
 renderer.render(scene,camera)}loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});updateUI();
 </script></body></html>
+
